@@ -7,7 +7,7 @@ This file says what each of us runs, in order. Update the status table when some
 | # | Step | GPU time (2 × 2080 Ti, estimate) | Target date | Status |
 |---|---|---|---|---|
 | 1 | CTM baselines at 1, 2, 4, 8 calls | ~40 min | 18 Dec | **code ready, needs to be run** |
-| 2 | RQ1 on CTM: is its x̂₀ informative early? | ~0.5 h | 18 Dec | code not written yet |
+| 2 | RQ1 on CTM: is its x̂₀ informative early? | ~20 min (one GPU) | 18 Dec | **code ready, needs to be run** |
 | 3 | LoRA fine-tuning of the CTM: dense vs terminal reward, with and without a proximity term, 3 seeds | ~8 h tuning + ~15 h final | 19–22 Dec | code not written yet |
 | 4 | Small step-size controller check on CTM | ~1–3 h | 20–21 Dec | code not written yet |
 | 5 | Final evaluation of every model we report | ~2 h | 23 Dec | code not written yet |
@@ -79,10 +79,31 @@ per model.
 **Deadline for this step: 19 December, evening.** If CTM does not match by then, we fall back to LoRA on EDM with the
 4-jump look-ahead reward, and say so openly in the report.
 
-## Step 2 — RQ1 on CTM (next)
+## Step 2 — RQ1 on CTM (ready)
 
-Repeat the midterm reliability study with x̂₀ = G(x_t, t, σ_min), and put the curve next to EDM's denoiser (31 % at
-σ = 80) and ODE end point (77 %). No training. This tests our central claim: dense rewards need an informative early x̂₀.
+**Goal:** test our central claim, that a dense reward needs a clean estimate that is informative early. No training.
+
+```bash
+bash experiments/run_ctm_step2.sh
+```
+
+About 20 minutes on one 2080 Ti. It can run right after step 1, and can be stopped and restarted. To do both in one go:
+`bash experiments/run_ctm_step1.sh && bash experiments/run_ctm_step2.sh`.
+
+At every state of 2,000 sampling paths per model it scores two clean estimates from the same CTM, and compares them with
+the final image: the **jump** G(x_t, t, σ_min), and the blurry **denoiser** g(x_t, t, t), the kind of estimate EDM gives.
+
+**Read the result** in `results_ctm/reliability.md` and `results_ctm/fig_reliability_ctm.png`:
+
+| Look at | What it tells us |
+|---|---|
+| Agreement at σ = 80, jump vs denoiser | The central claim. Midterm values on EDM: denoiser 31 %, ODE end point 77 % (conditional); 11 % and 58 % (unconditional). |
+| ΔP of the jump estimate in the 4-jump tables | The dense reward that step 3 would use. If its spread is close to 0, the dense reward has nothing to teach. |
+| The same for γ = 0, 0.5 and 1 | Which γ to fine-tune with. With γ = 0 a perfect CTM never changes its x̂₀, so ΔP should be near 0. |
+
+There is no pass/fail here: a different result than expected is still a result. Only stop if the script crashes.
+
+**Send back:** the whole `results_ctm/` folder.
 
 ## Step 3 — LoRA fine-tuning (main contribution)
 
@@ -138,9 +159,11 @@ Always show recall next to precision; the midterm deck left it out.
 3. **An x̂₀ is not free on CTM.** EDM gets x̂₀ and the jump from one call. CTM needs one call for each, so a rollout
    that scores x̂₀ at every state costs 2K − 1 calls for K jumps instead of K. We report real calls.
    `CTMSampler.calls` counts them. The midterm's statement that moving to CTM "changes one class" was too optimistic.
-4. **CTM ends at σ = 0.002, not 0**, and was trained on 18 fixed noise levels. The wrapper follows both.
+4. **The fine-tuning needs γ > 0 for a second reason.** With γ = 0 a perfect CTM stays on one path and its x̂₀ never
+   changes, so every dense reward is zero. Step 2 measures how much signal each γ leaves.
+5. **CTM ends at σ = 0.002, not 0**, and was trained on 18 fixed noise levels. The wrapper follows both.
 
-## Files added in step 1
+## Files added so far
 
 | File | Purpose |
 |---|---|
@@ -148,4 +171,6 @@ Always show recall next to precision; the midterm deck left it out.
 | `experiments/ctm_baselines.py` | `check`, `run` and `table` |
 | `experiments/download_ctm.py` | Checkpoint download with checksums |
 | `experiments/run_ctm_step1.sh` | Runs all of step 1 |
+| `experiments/ctm_reliability.py` | Step 2: `run` and `report` |
+| `experiments/run_ctm_step2.sh` | Runs all of step 2 |
 | `third_party/ctm/` | The authors' network code and licence |

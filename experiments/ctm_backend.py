@@ -55,6 +55,14 @@ class CTMNet(nn.Module):
 
     def forward(self, x, t, s, labels=None):
         """G(x, t, s). x: (B,3,32,32); t, s: (B,) noise levels with s <= t; labels: (B,) class indices if conditional."""
+        r = (s.float() / t.float()).view(-1, 1, 1, 1)
+        return r * x.float() + (1 - r) * self.g(x, t, s, labels)
+
+    def denoiser(self, x, t, labels=None):
+        """g(x, t, t): CTM's estimate of the posterior mean E[x_0 | x_t], i.e. what EDM's network returns. One call."""
+        return self.g(x, t, t, labels)
+
+    def g(self, x, t, s, labels=None):
         x = x.float()
         t, s = t.float().view(-1, 1, 1, 1), s.float().view(-1, 1, 1, 1)
         onehot = None
@@ -65,8 +73,7 @@ class CTMNet(nn.Module):
         var = t ** 2 + SIGMA_DATA ** 2
         dtype = torch.float16 if self.use_fp16 and x.is_cuda else torch.float32
         out = self.model((x / var.sqrt()).to(dtype), t.flatten().log() / 4, s.flatten().log() / 4, onehot).float()
-        g = SIGMA_DATA ** 2 / var * x + t * SIGMA_DATA / var.sqrt() * out
-        return s / t * x + (1 - s / t) * g
+        return SIGMA_DATA ** 2 / var * x + t * SIGMA_DATA / var.sqrt() * out
 
 
 def load_ctm(kind="cond", path=None, use_fp16=True):
