@@ -1,0 +1,13 @@
+[A_D_eta0 s2] ep 25 p_train=0.178 nfe=1.97 eval p_rew=0.163 acc_eval=0.074 (90s)
+[A_D_eta0 s2] ep 50 p_train=0.170 nfe=2.29 eval p_rew=0.166 acc_eval=0.092 (181s)
+[A_D_eta0 s2] ep 75 p_train=0.171 nfe=2.18 eval p_rew=0.172 acc_eval=0.104 (276s)
+[A_D_eta0 s2] ep 100 p_train=0.213 nfe=3.20 eval p_rew=0.191 acc_eval=0.156 (399s)
+[A_D_eta0 s2] ep 125 p_train=0.206 nfe=4.14 eval p_rew=0.215 acc_eval=0.196 (485s)
+[A_D_eta0 s2] ep 150 p_train=0.231 nfe=4.15 eval p_rew=0.224 acc_eval=0.224 (556s)
+[A_D_eta0 s2] ep 175 p_train=0.225 nfe=3.40 eval p_rew=0.228 acc_eval=0.256 (639s)
+[A_D_eta0 s2] ep 200 p_train=0.231 nfe=3.43 eval p_rew=0.228 acc_eval=0.254 (745s)
+[A_D_eta0 s2] ep 225 p_train=0.238 nfe=3.33 eval p_rew=0.226 acc_eval=0.252 (848s)
+[A_D_eta0 s2] ep 250 p_train=0.243 nfe=3.42 eval p_rew=0.227 acc_eval=0.250 (946s)
+[A_D_eta0 s2] ep 275 p_train=0.209 nfe=3.38 eval p_rew=0.230 acc_eval=0.246 (1044s)
+[A_D_eta0 s2] ep 300 p_train=0.227 nfe=3.19 eval p_rew=0.230 acc_eval=0.252 (1142s)
+[A_D_eta0 s2] FINAL {"p_reward": 0.2299, "p_eval": 0.2177, "acc_eval": 0.2582, "nfe": 3.2468, "eval_wall_s": 94.2857, "n_samples": 5000}

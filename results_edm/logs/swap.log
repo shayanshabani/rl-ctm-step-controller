@@ -1,0 +1,21 @@
+12:38 GPU0 start swap_baselines
+12:38 GPU0 start ES_T_eta1e-1_s0
+12:38 GPU1 start ES_T_eta3e-2_s0
+12:38 GPU1 start ES_T_eta1e-1_s1
+13:41 GPU1 done  ES_T_eta1e-1_s1
+13:41 GPU1 start ES_T_eta3e-2_s1
+13:56 GPU0 done  ES_T_eta1e-1_s0
+13:56 GPU0 start ES_T_eta1e-1_s2
+14:02 GPU1 done  ES_T_eta3e-2_s0
+14:02 GPU1 start ES_T_eta3e-2_s2
+14:20 GPU0 done  swap_baselines
+14:46 GPU0 done  ES_T_eta1e-1_s2
+15:11 GPU1 done  ES_T_eta3e-2_s1
+15:21 GPU1 done  ES_T_eta3e-2_s2
+ES_T_eta1e-1_s0 {'fid_all10': 81.85257744945295, 'precision_all10': 0.9850000143051147, 'recall_all10': 0.004399999976158142, 'fid_sel5': 75.5767276862369, 'precision_sel5': 0.984000027179718, 'recall_sel5': 0.007899999618530273}
+ES_T_eta1e-1_s1 {'fid_all10': 82.1654584965708, 'precision_all10': 0.9811999797821045, 'recall_all10': 0.0052999998442828655, 'fid_sel5': 75.77801552017729, 'precision_sel5': 0.9805999994277954, 'recall_sel5': 0.009600000455975533}
+ES_T_eta1e-1_s2 {'fid_all10': 81.52633144429024, 'precision_all10': 0.9833999872207642, 'recall_all10': 0.004399999976158142, 'fid_sel5': 75.1014353128528, 'precision_sel5': 0.9842000007629395, 'recall_sel5': 0.009200000204145908}
+ES_T_eta3e-2_s0 {'fid_all10': 64.13319633474259, 'precision_all10': 0.9656000137329102, 'recall_all10': 0.019700000062584877, 'fid_sel5': 55.34064772093143, 'precision_sel5': 0.9643999934196472, 'recall_sel5': 0.029400000348687172}
+ES_T_eta3e-2_s1 {'fid_all10': 55.879749311858234, 'precision_all10': 0.9616000056266785, 'recall_all10': 0.01940000057220459, 'fid_sel5': 46.37147233483779, 'precision_sel5': 0.9613999724388123, 'recall_sel5': 0.028599999845027924}
+ES_T_eta3e-2_s2 {'fid_all10': 57.06077710274059, 'precision_all10': 0.9624000191688538, 'recall_all10': 0.020500000566244125, 'fid_sel5': 47.387542028307564, 'precision_sel5': 0.95660001039505, 'recall_sel5': 0.03060000017285347}
+swap done

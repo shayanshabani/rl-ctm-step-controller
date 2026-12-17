@@ -1,0 +1,14 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[A_D_eta1e-3 s1] ep 25 p_train=0.181 nfe=2.00 eval p_rew=0.165 acc_eval=0.072 (82s)
+[A_D_eta1e-3 s1] ep 50 p_train=0.161 nfe=1.97 eval p_rew=0.168 acc_eval=0.100 (158s)
+[A_D_eta1e-3 s1] ep 75 p_train=0.175 nfe=2.24 eval p_rew=0.184 acc_eval=0.148 (238s)
+[A_D_eta1e-3 s1] ep 100 p_train=0.199 nfe=2.70 eval p_rew=0.201 acc_eval=0.234 (319s)
+[A_D_eta1e-3 s1] ep 125 p_train=0.212 nfe=2.92 eval p_rew=0.208 acc_eval=0.246 (411s)
+[A_D_eta1e-3 s1] ep 150 p_train=0.209 nfe=2.89 eval p_rew=0.207 acc_eval=0.244 (510s)
+[A_D_eta1e-3 s1] ep 175 p_train=0.204 nfe=3.20 eval p_rew=0.205 acc_eval=0.228 (614s)
+[A_D_eta1e-3 s1] ep 200 p_train=0.183 nfe=3.16 eval p_rew=0.206 acc_eval=0.218 (721s)
+[A_D_eta1e-3 s1] ep 225 p_train=0.210 nfe=3.18 eval p_rew=0.207 acc_eval=0.238 (828s)
+[A_D_eta1e-3 s1] ep 250 p_train=0.207 nfe=3.35 eval p_rew=0.219 acc_eval=0.240 (942s)
+[A_D_eta1e-3 s1] ep 275 p_train=0.241 nfe=3.34 eval p_rew=0.228 acc_eval=0.250 (1097s)
+[A_D_eta1e-3 s1] ep 300 p_train=0.232 nfe=3.53 eval p_rew=0.239 acc_eval=0.256 (1273s)
+[A_D_eta1e-3 s1] FINAL {"p_reward": 0.2379, "p_eval": 0.1998, "acc_eval": 0.2414, "nfe": 3.5132, "eval_wall_s": 107.6828, "n_samples": 5000}

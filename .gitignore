@@ -1,0 +1,41 @@
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# --- Environments ---
+.venv/
+venv/
+env/
+.env
+
+# --- Large external downloads (see README_TEAM.md) ---
+pretrained/
+data/
+*.pkl
+*.npz
+*.tar.gz
+
+# --- Large generated sample tensors (recreated by final evaluation) ---
+final_samples.pt
+
+# --- Experiment tracking / caches ---
+wandb/
+runs_tmp/
+.cache/
+fid-refs/
+
+# --- LaTeX / Office temp files ---
+~$*
+*.aux
+*.out
+*.synctex.gz

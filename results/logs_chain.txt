@@ -1,0 +1,1 @@
+Terminated                 CUDA_VISIBLE_DEVICES=1 ../.venv/bin/python -u eval_fid.py sweep > ../results/logs_sweep.txt 2>&1

@@ -1,0 +1,23 @@
+{
+  "p_reward": 0.18025639653205872,
+  "p_eval": 0.15700781345367432,
+  "acc_eval": 0.15219999849796295,
+  "nfe": 1.2333999872207642,
+  "p_reward_airplane": 0.034469183534383774,
+  "acc_eval_airplane": 0.0,
+  "nfe_airplane": 1.0019999742507935,
+  "p_reward_automobile": 0.00183872040361166,
+  "acc_eval_automobile": 0.0,
+  "nfe_automobile": 1.0069999694824219,
+  "p_reward_bird": 0.060277070850133896,
+  "acc_eval_bird": 0.10000000149011612,
+  "nfe_bird": 1.3619999885559082,
+  "p_reward_cat": 0.6350311636924744,
+  "acc_eval_cat": 0.6610000133514404,
+  "nfe_cat": 1.7960000038146973,
+  "p_reward_frog": 0.16966591775417328,
+  "acc_eval_frog": 0.0,
+  "nfe_frog": 1.0,
+  "eval_wall_s": 87.55665564537048,
+  "n_samples": 5000
+}

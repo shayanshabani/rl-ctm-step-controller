@@ -1,0 +1,72 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+SEARCH {'schedule': [8, 29], 'nfe': 2, 'p_reward': 0.22120623290538788, 'acc_eval': 0.28700000047683716}
+SEARCH {'schedule': [16, 21], 'nfe': 2, 'p_reward': 0.23978187143802643, 'acc_eval': 0.5189999938011169}
+SEARCH {'schedule': [32, 5], 'nfe': 2, 'p_reward': 0.1729787439107895, 'acc_eval': 0.23100000619888306}
+SEARCH {'schedule': [1, 36], 'nfe': 2, 'p_reward': 0.19516488909721375, 'acc_eval': 0.24300000071525574}
+SEARCH {'schedule': [2, 35], 'nfe': 2, 'p_reward': 0.1948174387216568, 'acc_eval': 0.19900000095367432}
+SEARCH {'schedule': [4, 33], 'nfe': 2, 'p_reward': 0.19646206498146057, 'acc_eval': 0.21199999749660492}
+FINAL {'kind': 'random', 'schedule': [16, 21], 'nfe': 2, 'p_reward': 0.23428989946842194, 'acc_eval': 0.5231999754905701, 'fid_sel5': 159.0346324626447, 'precision_sel5': 0.9923999905586243, 'recall_sel5': 0.001500000013038516}
+SEARCH {'schedule': [32, 1, 4], 'nfe': 3, 'p_reward': 0.16558031737804413, 'acc_eval': 0.21299999952316284}
+SEARCH {'schedule': [8, 16, 13], 'nfe': 3, 'p_reward': 0.37583667039871216, 'acc_eval': 0.7279999852180481}
+SEARCH {'schedule': [16, 4, 17], 'nfe': 3, 'p_reward': 0.4387415051460266, 'acc_eval': 0.7829999923706055}
+SEARCH {'schedule': [8, 1, 28], 'nfe': 3, 'p_reward': 0.21766529977321625, 'acc_eval': 0.33500000834465027}
+SEARCH {'schedule': [1, 32, 4], 'nfe': 3, 'p_reward': 0.1678062081336975, 'acc_eval': 0.2240000069141388}
+SEARCH {'schedule': [8, 4, 25], 'nfe': 3, 'p_reward': 0.22385171055793762, 'acc_eval': 0.41600000858306885}
+SEARCH {'schedule': [4, 2, 31], 'nfe': 3, 'p_reward': 0.20158913731575012, 'acc_eval': 0.2460000067949295}
+SEARCH {'schedule': [4, 8, 25], 'nfe': 3, 'p_reward': 0.22294171154499054, 'acc_eval': 0.4129999876022339}
+SEARCH {'schedule': [2, 32, 3], 'nfe': 3, 'p_reward': 0.17407798767089844, 'acc_eval': 0.22200000286102295}
+SEARCH {'schedule': [2, 1, 34], 'nfe': 3, 'p_reward': 0.1885400116443634, 'acc_eval': 0.19200000166893005}
+SEARCH {'schedule': [4, 32, 1], 'nfe': 3, 'p_reward': 0.19086289405822754, 'acc_eval': 0.20900000631809235}
+SEARCH {'schedule': [32, 2, 3], 'nfe': 3, 'p_reward': 0.16393259167671204, 'acc_eval': 0.21199999749660492}
+SEARCH {'schedule': [16, 8, 13], 'nfe': 3, 'p_reward': 0.5390512943267822, 'acc_eval': 0.8650000095367432}
+SEARCH {'schedule': [16, 16, 5], 'nfe': 3, 'p_reward': 0.24489463865756989, 'acc_eval': 0.5320000052452087}
+SEARCH {'schedule': [2, 8, 27], 'nfe': 3, 'p_reward': 0.2203691303730011, 'acc_eval': 0.3529999852180481}
+FINAL {'kind': 'random', 'schedule': [16, 8, 13], 'nfe': 3, 'p_reward': 0.5452295541763306, 'acc_eval': 0.8777999877929688, 'fid_sel5': 61.16531906959921, 'precision_sel5': 0.9811999797821045, 'recall_sel5': 0.007000000216066837}
+SEARCH {'schedule': [4, 16, 8, 9], 'nfe': 4, 'p_reward': 0.5380773544311523, 'acc_eval': 0.8500000238418579}
+SEARCH {'schedule': [16, 16, 1, 4], 'nfe': 4, 'p_reward': 0.23670272529125214, 'acc_eval': 0.5220000147819519}
+SEARCH {'schedule': [8, 16, 4, 9], 'nfe': 4, 'p_reward': 0.5238404273986816, 'acc_eval': 0.8240000009536743}
+SEARCH {'schedule': [4, 1, 8, 24], 'nfe': 4, 'p_reward': 0.23016946017742157, 'acc_eval': 0.4259999990463257}
+SEARCH {'schedule': [16, 8, 1, 12], 'nfe': 4, 'p_reward': 0.6131618618965149, 'acc_eval': 0.9079999923706055}
+SEARCH {'schedule': [1, 32, 2, 2], 'nfe': 4, 'p_reward': 0.16966894268989563, 'acc_eval': 0.23000000417232513}
+SEARCH {'schedule': [32, 1, 1, 3], 'nfe': 4, 'p_reward': 0.16664867103099823, 'acc_eval': 0.21799999475479126}
+SEARCH {'schedule': [8, 8, 2, 19], 'nfe': 4, 'p_reward': 0.35695648193359375, 'acc_eval': 0.7310000061988831}
+SEARCH {'schedule': [1, 2, 32, 2], 'nfe': 4, 'p_reward': 0.1853054165840149, 'acc_eval': 0.210999995470047}
+SEARCH {'schedule': [16, 1, 4, 16], 'nfe': 4, 'p_reward': 0.5143272280693054, 'acc_eval': 0.8690000176429749}
+SEARCH {'schedule': [2, 2, 16, 17], 'nfe': 4, 'p_reward': 0.32554179430007935, 'acc_eval': 0.7089999914169312}
+SEARCH {'schedule': [2, 1, 32, 2], 'nfe': 4, 'p_reward': 0.1853075474500656, 'acc_eval': 0.21199999749660492}
+SEARCH {'schedule': [8, 16, 2, 11], 'nfe': 4, 'p_reward': 0.5055040121078491, 'acc_eval': 0.828000009059906}
+SEARCH {'schedule': [2, 16, 8, 11], 'nfe': 4, 'p_reward': 0.5502283573150635, 'acc_eval': 0.8629999756813049}
+SEARCH {'schedule': [2, 32, 1, 2], 'nfe': 4, 'p_reward': 0.1783347725868225, 'acc_eval': 0.23000000417232513}
+FINAL {'kind': 'random', 'schedule': [16, 8, 1, 12], 'nfe': 4, 'p_reward': 0.6140197515487671, 'acc_eval': 0.9034000039100647, 'fid_sel5': 49.649175146622326, 'precision_sel5': 0.9703999757766724, 'recall_sel5': 0.013899999670684338}
+SEARCH {'schedule': [2, 2, 4, 8, 21], 'nfe': 5, 'p_reward': 0.25255823135375977, 'acc_eval': 0.5730000138282776}
+SEARCH {'schedule': [8, 1, 2, 1, 25], 'nfe': 5, 'p_reward': 0.2272447794675827, 'acc_eval': 0.4129999876022339}
+SEARCH {'schedule': [1, 1, 4, 4, 27], 'nfe': 5, 'p_reward': 0.22501446306705475, 'acc_eval': 0.3700000047683716}
+SEARCH {'schedule': [2, 2, 8, 4, 21], 'nfe': 5, 'p_reward': 0.26841500401496887, 'acc_eval': 0.5950000286102295}
+SEARCH {'schedule': [2, 1, 4, 2, 28], 'nfe': 5, 'p_reward': 0.22235506772994995, 'acc_eval': 0.34299999475479126}
+SEARCH {'schedule': [16, 1, 1, 16, 3], 'nfe': 5, 'p_reward': 0.3299961984157562, 'acc_eval': 0.6819999814033508}
+SEARCH {'schedule': [16, 4, 8, 2, 7], 'nfe': 5, 'p_reward': 0.6569121479988098, 'acc_eval': 0.8939999938011169}
+SEARCH {'schedule': [1, 2, 32, 1, 1], 'nfe': 5, 'p_reward': 0.18501128256320953, 'acc_eval': 0.21199999749660492}
+SEARCH {'schedule': [1, 32, 1, 1, 2], 'nfe': 5, 'p_reward': 0.17040356993675232, 'acc_eval': 0.22699999809265137}
+SEARCH {'schedule': [1, 16, 2, 8, 10], 'nfe': 5, 'p_reward': 0.6186753511428833, 'acc_eval': 0.8930000066757202}
+SEARCH {'schedule': [16, 16, 2, 1, 2], 'nfe': 5, 'p_reward': 0.23502342402935028, 'acc_eval': 0.5099999904632568}
+SEARCH {'schedule': [8, 2, 4, 16, 7], 'nfe': 5, 'p_reward': 0.2702944874763489, 'acc_eval': 0.5720000267028809}
+SEARCH {'schedule': [2, 4, 2, 2, 27], 'nfe': 5, 'p_reward': 0.2251078337430954, 'acc_eval': 0.37299999594688416}
+SEARCH {'schedule': [16, 1, 2, 1, 17], 'nfe': 5, 'p_reward': 0.47738927602767944, 'acc_eval': 0.8510000109672546}
+SEARCH {'schedule': [4, 8, 8, 1, 16], 'nfe': 5, 'p_reward': 0.5101741552352905, 'acc_eval': 0.8809999823570251}
+FINAL {'kind': 'random', 'schedule': [16, 4, 8, 2, 7], 'nfe': 5, 'p_reward': 0.6501362919807434, 'acc_eval': 0.8903999924659729, 'fid_sel5': 47.44355876620301, 'precision_sel5': 0.9685999751091003, 'recall_sel5': 0.020099999383091927}
+SEARCH {'schedule': [2, 8, 8, 1, 4, 14], 'nfe': 6, 'p_reward': 0.6469255685806274, 'acc_eval': 0.9139999747276306}
+SEARCH {'schedule': [16, 8, 1, 4, 2, 6], 'nfe': 6, 'p_reward': 0.7126531004905701, 'acc_eval': 0.9049999713897705}
+SEARCH {'schedule': [1, 1, 8, 16, 8, 3], 'nfe': 6, 'p_reward': 0.35176923871040344, 'acc_eval': 0.6909999847412109}
+SEARCH {'schedule': [2, 16, 4, 4, 4, 7], 'nfe': 6, 'p_reward': 0.7608283758163452, 'acc_eval': 0.9240000247955322}
+SEARCH {'schedule': [4, 4, 1, 8, 4, 16], 'nfe': 6, 'p_reward': 0.5360268950462341, 'acc_eval': 0.8690000176429749}
+SEARCH {'schedule': [8, 4, 1, 1, 8, 15], 'nfe': 6, 'p_reward': 0.5241571664810181, 'acc_eval': 0.8669999837875366}
+SEARCH {'schedule': [4, 1, 2, 1, 1, 28], 'nfe': 6, 'p_reward': 0.22209329903125763, 'acc_eval': 0.3310000002384186}
+SEARCH {'schedule': [2, 4, 2, 8, 16, 5], 'nfe': 6, 'p_reward': 0.27765128016471863, 'acc_eval': 0.5690000057220459}
+SEARCH {'schedule': [16, 4, 8, 4, 4, 1], 'nfe': 6, 'p_reward': 0.6417109370231628, 'acc_eval': 0.8820000290870667}
+SEARCH {'schedule': [2, 1, 8, 16, 8, 2], 'nfe': 6, 'p_reward': 0.31914615631103516, 'acc_eval': 0.6589999794960022}
+SEARCH {'schedule': [2, 8, 4, 4, 4, 15], 'nfe': 6, 'p_reward': 0.6042929887771606, 'acc_eval': 0.9070000052452087}
+SEARCH {'schedule': [1, 8, 8, 1, 8, 11], 'nfe': 6, 'p_reward': 0.6037960052490234, 'acc_eval': 0.8870000243186951}
+SEARCH {'schedule': [1, 1, 2, 8, 16, 9], 'nfe': 6, 'p_reward': 0.29531073570251465, 'acc_eval': 0.6309999823570251}
+SEARCH {'schedule': [8, 2, 1, 16, 2, 8], 'nfe': 6, 'p_reward': 0.36329469084739685, 'acc_eval': 0.718999981880188}
+SEARCH {'schedule': [4, 1, 16, 4, 1, 11], 'nfe': 6, 'p_reward': 0.6676685810089111, 'acc_eval': 0.8849999904632568}
+FINAL {'kind': 'random', 'schedule': [2, 16, 4, 4, 4, 7], 'nfe': 6, 'p_reward': 0.7661925554275513, 'acc_eval': 0.9412000179290771, 'fid_sel5': 32.897133528246684, 'precision_sel5': 0.9448000192642212, 'recall_sel5': 0.04830000177025795}

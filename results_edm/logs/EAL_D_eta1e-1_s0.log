@@ -1,0 +1,8 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[EAL_D_eta1e-1 s0] ep 25 p_train=0.431 nfe=2.06 eval p_rew=0.426 acc_eval=0.500 (466s)
+[EAL_D_eta1e-1 s0] ep 50 p_train=0.498 nfe=2.65 eval p_rew=0.508 acc_eval=0.640 (1003s)
+[EAL_D_eta1e-1 s0] ep 75 p_train=0.544 nfe=3.08 eval p_rew=0.571 acc_eval=0.718 (1673s)
+[EAL_D_eta1e-1 s0] ep 100 p_train=0.635 nfe=3.53 eval p_rew=0.623 acc_eval=0.788 (2386s)
+[EAL_D_eta1e-1 s0] ep 125 p_train=0.729 nfe=4.10 eval p_rew=0.711 acc_eval=0.926 (3246s)
+[EAL_D_eta1e-1 s0] ep 150 p_train=0.735 nfe=4.11 eval p_rew=0.728 acc_eval=0.932 (4143s)
+[EAL_D_eta1e-1 s0] FINAL {"p_reward": 0.7313, "p_eval": 0.9265, "acc_eval": 0.933, "nfe": 4.148, "eval_wall_s": 359.0208, "n_samples": 5000}

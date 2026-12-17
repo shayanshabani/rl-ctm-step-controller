@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{'schedule': [2, 8], 'nfe': 2, 'acc_eval': 0.1828000083565712, 'fid_all10': 319.3936113054856, 'precision_all10': 0.4374000132083893, 'recall_all10': 0.0}
+{'schedule': [8, 2], 'nfe': 2, 'acc_eval': 0.05680000293068588, 'fid_all10': 401.34216903712945, 'precision_all10': 0.010400000028312206, 'recall_all10': 0.0}
+{'schedule': [1, 1, 8], 'nfe': 3, 'acc_eval': 0.18460000939667226, 'fid_all10': 321.3958033063408, 'precision_all10': 0.47780001163482666, 'recall_all10': 0.0}
+{'schedule': [1, 8, 1], 'nfe': 3, 'acc_eval': 0.12920000383164734, 'fid_all10': 361.0572814878573, 'precision_all10': 0.04619999974966049, 'recall_all10': 0.0}
+{'schedule': [2, 4, 4], 'nfe': 3, 'acc_eval': 0.09680000401567668, 'fid_all10': 175.46667302382772, 'precision_all10': 0.7368000149726868, 'recall_all10': 0.0003000000142492354}
+{'schedule': [4, 2, 4], 'nfe': 3, 'acc_eval': 0.07540000434964896, 'fid_all10': 157.5150696182181, 'precision_all10': 0.7346000075340271, 'recall_all10': 0.004900000058114529}
+{'schedule': [4, 4, 2], 'nfe': 3, 'acc_eval': 0.1416000052820891, 'fid_all10': 253.5880065223993, 'precision_all10': 0.5393999814987183, 'recall_all10': 0.0}
+{'schedule': [8, 1, 1], 'nfe': 3, 'acc_eval': 0.05640000286512077, 'fid_all10': 401.3644398508611, 'precision_all10': 0.010400000028312206, 'recall_all10': 0.0}
+A_T_eta0_s0 {"overall_top5": [[[2, 4, 10], 0.5868], [[2, 10], 0.156], [[2, 4, 8], 0.0798], [[1, 1, 4, 10], 0.0522], [[1, 1, 10], 0.0504]], "per_class_top": {"0": [[2, 4, 10], 0.769], "1": [[2, 4, 10], 0.638], "2": [[2, 4, 10], 0.729], "3": [[2, 10], 0.682], "4": [[2, 4, 10], 0.797]}, "distinct_schedules": 33}
+A_D_eta0_s0 {"overall_top5": [[[4, 1, 1, 10], 0.1754], [[2, 4, 10], 0.0712], [[2, 4, 8], 0.067], [[4, 1, 1, 8], 0.0666], [[1, 1, 8], 0.056]], "per_class_top": {"0": [[4, 1, 1, 10], 0.476], "1": [[4, 1, 1, 10], 0.4], "2": [[4, 4, 10], 0.143], "3": [[1, 1, 8], 0.28], "4": [[2, 4, 8], 0.255]}, "distinct_schedules": 70}

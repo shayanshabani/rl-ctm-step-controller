@@ -1,0 +1,3 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[A_T s0] loaded trained policy, running final eval only
+[A_T s0] FINAL {"p_reward": 0.1803, "p_eval": 0.157, "acc_eval": 0.1522, "nfe": 1.2334, "eval_wall_s": 87.5567, "n_samples": 5000}

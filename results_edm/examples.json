@@ -1,0 +1,88 @@
+{
+  "n": 1000,
+  "fixed": [
+    4,
+    1,
+    1,
+    4
+  ],
+  "learned_run": "EA_T_eta1e-1_s0",
+  "acc_fixed": 0.9279999732971191,
+  "acc_learned": 0.9490000009536743,
+  "nfe_learned": 4.256999969482422,
+  "learned_fixes": 38,
+  "learned_breaks": 17,
+  "both_wrong": 34,
+  "both_wrong_by_class": {
+    "airplane": 11,
+    "automobile": 6,
+    "bird": 6,
+    "cat": 6,
+    "frog": 5
+  },
+  "reward_confident_judge_wrong": 3,
+  "by_last_jump": {
+    "2": {
+      "n": 81,
+      "acc": 0.9135802388191223,
+      "fixes": 7,
+      "breaks": 3
+    },
+    "3": {
+      "n": 494,
+      "acc": 0.9392712712287903,
+      "fixes": 26,
+      "breaks": 9
+    },
+    "4": {
+      "n": 421,
+      "acc": 0.9691211581230164,
+      "fixes": 5,
+      "breaks": 4
+    },
+    "5": {
+      "n": 3,
+      "acc": 0.6666666865348816,
+      "fixes": 0,
+      "breaks": 1
+    },
+    "6": {
+      "n": 1,
+      "acc": 1.0,
+      "fixes": 0,
+      "breaks": 0
+    }
+  },
+  "distinct_schedules": 10,
+  "healthy": {
+    "run": "EA_D_eta1e-1_s0",
+    "acc": 0.9459999799728394,
+    "nfe": 4.118000030517578
+  },
+  "stalled": {
+    "run": "EA_D_eta1e-1_s1",
+    "acc": 0.6980000138282776,
+    "nfe": 2.624000072479248,
+    "nfe_by_class": {
+      "airplane": 3.0199999809265137,
+      "automobile": 3.0399999618530273,
+      "bird": 3.0450000762939453,
+      "cat": 3.015000104904175,
+      "frog": 1.0
+    },
+    "acc_by_class": {
+      "airplane": 0.8399999737739563,
+      "automobile": 0.8349999785423279,
+      "bird": 0.8799999952316284,
+      "cat": 0.9350000023841858,
+      "frog": 0.0
+    }
+  },
+  "uncond_hacked": {
+    "run": "UAG_D_eta1e-2_s0",
+    "n": 500,
+    "p_reward": 0.20037756860256195,
+    "p_reward_max": 0.492841899394989,
+    "acc_judge": 0.052000001072883606
+  }
+}

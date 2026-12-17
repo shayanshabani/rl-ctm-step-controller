@@ -1,0 +1,2 @@
+EA_D_eta1.5e-1_s2 {'fid_all10': 315.56366107175734, 'precision_all10': 1.0, 'recall_all10': 0.0, 'fid_sel5': 321.2594625700466, 'precision_sel5': 0.9998000264167786, 'recall_sel5': 0.0}
+EA_D_eta3e-2_s2 {'fid_all10': 42.953710150085726, 'precision_all10': 0.9399999976158142, 'recall_all10': 0.03739999979734421, 'fid_sel5': 31.10780707738445, 'precision_sel5': 0.9399999976158142, 'recall_sel5': 0.0551999993622303}

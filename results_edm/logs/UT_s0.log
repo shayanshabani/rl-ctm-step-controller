@@ -1,0 +1,4 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[UT s0] FINAL {"p_reward": 0.1346, "p_eval": 0.1001, "acc_eval": 0.1008, "nfe": 3.0, "eval_wall_s": 43.2244, "n_samples": 5000}
+EG_T_s0 {'fid_all10': 150.329529415891, 'precision_all10': 0.9958000183105469, 'recall_all10': 0.0, 'fid_sel5': 153.63854425339014, 'precision_sel5': 0.9936000108718872, 'recall_sel5': 0.00019999999494757503}
+UT_s0 {'fid_all10': 188.53304797068404, 'precision_all10': 0.9995999932289124, 'recall_all10': 0.0, 'fid_sel5': 198.79500088633512, 'precision_sel5': 0.9986000061035156, 'recall_sel5': 0.0}
