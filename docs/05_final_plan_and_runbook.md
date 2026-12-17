@@ -11,7 +11,7 @@ waits for Shayan's decision.
 |---|---|---|---|---|
 | 1 | CTM baselines at 1, 2, 4, 8 calls | ~40 min | 18 Dec | **code ready, needs to be run** |
 | 2 | RQ1 on CTM: is its x̂₀ informative early? | ~20 min (one GPU) | 18 Dec | **code ready, needs to be run** |
-| 3 | LoRA fine-tuning of the CTM: dense vs terminal reward, with and without a proximity term, 3 seeds | ~8 h tuning + ~15 h final | 19–22 Dec | code not written yet |
+| 3 | LoRA fine-tuning of the CTM: dense vs terminal reward, with and without a proximity term, 3 seeds | ~1 h per pilot + ~10 h final | 19–22 Dec | **code ready, waits for Shayan's decision** |
 | 4 | Small step-size controller check on CTM | ~1–3 h | 20–21 Dec | code not written yet |
 | 5 | Final evaluation of every model we report | ~2 h | 23 Dec | code not written yet |
 | 6 | Fix the 8-call baseline on the 37-level EDM grid | ~0.5 h | any free GPU | code not written yet |
@@ -108,18 +108,59 @@ There is no pass/fail here: a different result than expected is still a result. 
 
 **Send back:** the whole `results_ctm/` folder.
 
-## Step 3 — LoRA fine-tuning (main contribution)
+## Step 3 — LoRA fine-tuning (main contribution; code ready, **wait for Shayan's go**)
 
-* Fixed 4-jump schedule with γ > 0, so every jump is a Gaussian policy with a log-probability.
-* 2 × 2 design: {terminal, dense} reward × {no proximity term, proximity term}, 3 seeds. 12 final runs after tuning.
-* Training must save checkpoints regularly and be able to resume.
+**Goal:** does rewarding every jump (dense) train a CTM better or more stably than rewarding only the final image
+(terminal), and does a proximity term prevent reward hacking?
+
+**Decide first, from steps 1 and 2** (Shayan):
+
+| Setting | How to choose |
+|---|---|
+| `KIND` | Compare the conditional model's P(target) with the `real` row in `baselines.md`. If the gap is small there is nothing left to learn: use `uncond`. |
+| `GAMMA` | 0.5 or 1. In `reliability.md`, 4-jump tables, we want a ΔP spread clearly above 0 **and** high agreement of the jump estimate at the first states. |
+
+**Pilot, then the full design:**
+
+```bash
+KIND=uncond GAMMA=0.5 bash experiments/run_ctm_step3.sh pilot   # 4 short runs, 1 seed
+KIND=uncond GAMMA=0.5 bash experiments/run_ctm_step3.sh main    # 4 configurations x 3 seeds
+```
+
+Estimates for 2 × 2080 Ti: pilot ~1 h, main ~10 h. The pilot's `train_secs` column gives the real speed. Everything can be
+stopped and restarted with the same command. Results go to `results_ctm/lora/<settings>/`: `summary.md`, `curves.png`, and
+per run `samples.png`, `train_log.csv` and the adapter `lora.pt`.
+
+**After the pilot, check in `curves.png`, `summary.md` and `train_log.csv`:**
+
+| Look at | Good | Otherwise |
+|---|---|---|
+| Reward curve | clearly above epoch 0 for at least one run | flat: `LR=3e-4`. Collapsing: `LR=3e-5` |
+| `kl_start` | below about 0.01 | half-precision noise disturbs the updates: `EXTRA="--fp32"` |
+| `skipped`, `stopped` | mostly 0 | skipped: `EXTRA="--fp32"`. Stopped in most epochs: smaller `LR` |
+| `kl_ref`, FID and recall of the `_prox` runs | KL clearly lower than without, FID better | no effect: larger `PROX`. Reward does not move: smaller `PROX` |
+| `samples.png` | normal images | strange images with a high reward are reward hacking: keep them for the report |
+
+Use the same settings for all four configurations, and choose them before starting `main`.
+
+**What is trained**
+* 4 jumps with γ-sampling. The first 3 are random, so they are Gaussian policies with a log-probability. The last jump has no
+  noise and cannot be trained by RL. It always uses the original CTM, and so does the clean estimate. LoRA acts on the
+  random jumps.
+* Dense reward: r_k = Q(x̂₀ after the jump) − Q(x̂₀ before it). The final image is the last x̂₀, so the rewards add up to
+  Q(final) − Q(first x̂₀). The estimator is frozen, so dense and terminal have the same optimal policy.
+* PPO with GAE. The baseline is the batch mean per jump (and per class); there is no critic.
+* Task: the 5 midterm classes. `cond`: Q = P(target class). `uncond` has no label, so Q = P(any of the 5 classes).
+* FID-5k, precision and recall are measured against those 5 classes.
+
+**Open points for the report**
+* A dense epoch uses 2K − 1 = 7 calls per path in the rollout, a terminal one 4. Show the training calls next to the result.
+* In `uncond`, the model could reach a high reward by drawing only one or two classes. `final.json` has the share of each
+  class (`share_*`), and recall would drop.
+
 * **If it does not learn by 20 December, evening:** one simpler setup on 21 December (one reward, no proximity
   comparison). If that fails too, report it as a negative result.
-* **If it is too slow:** go to 2 seeds before dropping any of the four configurations.
-
-**Open question, decided by step 1:** which model to fine-tune. Early signs are that the conditional CTM already gets
-almost all of the reward in one call, which leaves little to learn. Compare its P(target) with the `real` row in
-`baselines.md`. If the gap is small, we fine-tune the unconditional model, which is also what the proposal starts with.
+* **If it is too slow:** go to 2 seeds (`SEEDS="0 1"`) before dropping any of the four configurations.
 
 ## Step 4 — Small controller check on CTM
 
@@ -165,6 +206,8 @@ Always show recall next to precision; the midterm deck left it out.
 4. **The fine-tuning needs γ > 0 for a second reason.** With γ = 0 a perfect CTM stays on one path and its x̂₀ never
    changes, so every dense reward is zero. Step 2 measures how much signal each γ leaves.
 5. **CTM ends at σ = 0.002, not 0**, and was trained on 18 fixed noise levels. The wrapper follows both.
+6. **Only the random jumps are fine-tuned.** The last jump and the clean estimate stay the original CTM (see step 3).
+7. **The unconditional task is "draw any of the 5 classes"**, not "draw this class", because that model takes no label.
 
 ## Files added so far
 
@@ -176,4 +219,7 @@ Always show recall next to precision; the midterm deck left it out.
 | `experiments/run_ctm_step1.sh` | Runs all of step 1 |
 | `experiments/ctm_reliability.py` | Step 2: `run` and `report` |
 | `experiments/run_ctm_step2.sh` | Runs all of step 2 |
+| `experiments/ctm_lora.py` | Step 3: LoRA adapters that can be switched on and off |
+| `experiments/train_lora.py` | Step 3: `train` and `table` |
+| `experiments/run_ctm_step3.sh` | Step 3: `pilot` and `main` |
 | `third_party/ctm/` | The authors' network code and licence |

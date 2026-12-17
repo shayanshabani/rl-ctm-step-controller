@@ -27,6 +27,7 @@ data/
 
 # --- Large generated sample tensors (recreated by final evaluation) ---
 final_samples.pt
+results_ctm/lora/**/checkpoint.*
 
 # --- Experiment tracking / caches ---
 wandb/
