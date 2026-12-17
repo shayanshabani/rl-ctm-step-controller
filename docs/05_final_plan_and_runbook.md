@@ -4,6 +4,9 @@
 
 This file says what each of us runs, in order. Update the status table when something finishes.
 
+**Running the GPU experiments? Follow `RUN_STEPS_1_AND_2.md` in the root folder, and stop after step 2.** Step 3 onwards
+waits for Shayan's decision.
+
 | # | Step | GPU time (2 × 2080 Ti, estimate) | Target date | Status |
 |---|---|---|---|---|
 | 1 | CTM baselines at 1, 2, 4, 8 calls | ~40 min | 18 Dec | **code ready, needs to be run** |
