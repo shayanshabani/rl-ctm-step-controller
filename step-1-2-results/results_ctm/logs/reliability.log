@@ -1,0 +1,9 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+cond, 17 jumps, γ=0: at pure noise the jump estimate already has the final class in 89 % of images, the denoiser in 29 %
+cond, 4 jumps, γ=0: at pure noise the jump estimate already has the final class in 91 % of images, the denoiser in 29 %
+cond, 4 jumps, γ=0.5: at pure noise the jump estimate already has the final class in 88 % of images, the denoiser in 31 %
+cond, 4 jumps, γ=1: at pure noise the jump estimate already has the final class in 86 % of images, the denoiser in 31 %
+uncond, 17 jumps, γ=0: at pure noise the jump estimate already has the final class in 72 % of images, the denoiser in 10 %
+uncond, 4 jumps, γ=0: at pure noise the jump estimate already has the final class in 81 % of images, the denoiser in 10 %
+uncond, 4 jumps, γ=0.5: at pure noise the jump estimate already has the final class in 39 % of images, the denoiser in 10 %
+uncond, 4 jumps, γ=1: at pure noise the jump estimate already has the final class in 17 % of images, the denoiser in 10 %

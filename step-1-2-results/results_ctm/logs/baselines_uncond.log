@@ -1,0 +1,4 @@
+uncond {'nfe': 1, 'n': 50000, 's_per_1k': 1.3589118766784667, 'fid': 1.9325207841236534, 'precision': 0.6901999711990356, 'recall': 0.6600000262260437, 'authors_fid': 1.937, 'matches_authors': True}
+uncond {'nfe': 2, 'n': 50000, 's_per_1k': 2.792992272377014, 'fid': 1.862574817135794, 'precision': 0.6908000111579895, 'recall': 0.6521000266075134, 'authors_fid': 1.877, 'matches_authors': True}
+uncond {'nfe': 4, 'n': 50000, 's_per_1k': 5.637115569114685, 'fid': 1.8555895034212995, 'precision': 0.7160999774932861, 'recall': 0.6291000247001648, 'authors_fid': 1.86, 'matches_authors': True}
+uncond {'nfe': 8, 'n': 50000, 's_per_1k': 11.28416238307953, 'fid': 1.9578388863957912, 'precision': 0.7441999912261963, 'recall': 0.5964999794960022}

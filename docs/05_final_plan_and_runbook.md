@@ -4,14 +4,14 @@
 
 This file says what each of us runs, in order. Update the status table when something finishes.
 
-**Running the GPU experiments? Follow `RUN_STEPS_1_AND_2.md` in the root folder, and stop after step 2.** Step 3 onwards
-waits for Shayan's decision.
+**Running the GPU experiments? Steps 1 and 2 are done. Now follow `RUN_STEP_3_PILOT.md` in the root folder, and stop after
+the pilot.** The full step 3 waits for Shayan's decision.
 
 | # | Step | GPU time (2 × 2080 Ti, estimate) | Target date | Status |
 |---|---|---|---|---|
-| 1 | CTM baselines at 1, 2, 4, 8 calls | ~40 min | 18 Dec | **code ready, needs to be run** |
-| 2 | RQ1 on CTM: is its x̂₀ informative early? | ~20 min (one GPU) | 18 Dec | **code ready, needs to be run** |
-| 3 | LoRA fine-tuning of the CTM: dense vs terminal reward, with and without a proximity term, 3 seeds | ~1 h per pilot + ~10 h final | 19–22 Dec | **code ready, waits for Shayan's decision** |
+| 1 | CTM baselines at 1, 2, 4, 8 calls | 52 min (measured) | 18 Dec | **done 17 Dec** |
+| 2 | RQ1 on CTM: is its x̂₀ informative early? | 9 min (measured, one GPU) | 18 Dec | **done 17 Dec** |
+| 3 | LoRA fine-tuning of the CTM: dense vs terminal reward, with and without a proximity term, 3 seeds | ~1.5 h pilots + ~8 h final | 18–22 Dec | **pilot ready to run** |
 | 4 | Small step-size controller check on CTM | ~1–3 h | 20–21 Dec | code not written yet |
 | 5 | Final evaluation of every model we report | ~2 h | 23 Dec | code not written yet |
 | 6 | Fix the 8-call baseline on the 37-level EDM grid | ~0.5 h | any free GPU | code not written yet |
@@ -41,7 +41,7 @@ python3.12 -m venv .venv
 
 ---
 
-## Step 1 — CTM baselines (ready)
+## Step 1 — CTM baselines (done)
 
 **Goal:** a working CTM, checked against the authors' own numbers, plus the baselines promised in the proposal.
 
@@ -82,7 +82,32 @@ per model.
 **Deadline for this step: 19 December, evening.** If CTM does not match by then, we fall back to LoRA on EDM with the
 4-jump look-ahead reward, and say so openly in the report.
 
-## Step 2 — RQ1 on CTM (ready)
+## Results of steps 1 and 2 (17 December, `step-1-2-results/`)
+
+* **The wrapper is correct.** All 5 FIDs with an authors' value are within 0.03 of it.
+* **More calls do not help.** The best FID is at 2 calls (conditional, 1.62) and at 2–4 calls (unconditional, 1.86).
+  8 calls are worse, and recall falls for the unconditional model (0.66 to 0.60).
+* **The conditional model has nothing left to learn.** Its reward is 0.87; real images get 0.85.
+* **RQ1 holds on CTM.** At σ = 80, deterministic 17-jump path, share of images whose estimate already has the final class:
+
+| | CTM jump | CTM denoiser | EDM ODE end point (midterm) | EDM denoiser (midterm) |
+|---|---|---|---|---|
+| conditional | 89 % | 29 % | 77 % | 31 % |
+| unconditional | 72 % | 10 % (chance) | 58 % | 11 % |
+
+* **Noise has a price.** Unconditional model, 4 jumps, jump estimate:
+
+| γ | Agreement at the 3 random jumps | Spread of the dense reward |
+|---|---|---|
+| 0 | 81 / 82 / 94 % | 0.05 / 0.13 / 0.05 (and no policy to train) |
+| **0.5** | **39 / 64 / 93 %** | **0.29 / 0.21 / 0.06** |
+| 1 | 17 / 55 / 90 % | 0.35 / 0.24 / 0.08 |
+
+  γ = 0.5 keeps most of the reward signal of γ = 1 and a much more informative first estimate.
+
+**Decision: fine-tune the unconditional model with 4 jumps and γ = 0.5.**
+
+## Step 2 — RQ1 on CTM (done)
 
 **Goal:** test our central claim, that a dense reward needs a clean estimate that is informative early. No training.
 
@@ -108,26 +133,29 @@ There is no pass/fail here: a different result than expected is still a result. 
 
 **Send back:** the whole `results_ctm/` folder.
 
-## Step 3 — LoRA fine-tuning (main contribution; code ready, **wait for Shayan's go**)
+## Step 3 — LoRA fine-tuning (main contribution; pilot ready, main run waits for Shayan)
 
 **Goal:** does rewarding every jump (dense) train a CTM better or more stably than rewarding only the final image
-(terminal), and does a proximity term prevent reward hacking?
-
-**Decide first, from steps 1 and 2** (Shayan):
-
-| Setting | How to choose |
-|---|---|
-| `KIND` | Compare the conditional model's P(target) with the `real` row in `baselines.md`. If the gap is small there is nothing left to learn: use `uncond`. |
-| `GAMMA` | 0.5 or 1. In `reliability.md`, 4-jump tables, we want a ΔP spread clearly above 0 **and** high agreement of the jump estimate at the first states. |
+(terminal), does that depend on how reliable the intermediate estimate is, and does a proximity term prevent reward hacking?
 
 **Pilot, then the full design:**
 
 ```bash
-KIND=uncond GAMMA=0.5 bash experiments/run_ctm_step3.sh pilot   # 4 short runs, 1 seed
-KIND=uncond GAMMA=0.5 bash experiments/run_ctm_step3.sh main    # 4 configurations x 3 seeds
+LR=1e-4 bash experiments/run_ctm_step3.sh pilot        # 4 short runs, 1 seed
+LR=3e-4 bash experiments/run_ctm_step3.sh pilot        # the same with a larger learning rate
+LR=<chosen> bash experiments/run_ctm_step3.sh main     # 5 configurations x 3 seeds
 ```
 
-Estimates for 2 × 2080 Ti: pilot ~1 h, main ~10 h. The pilot's `train_secs` column gives the real speed. Everything can be
+| Configuration | Reward | Proximity term |
+|---|---|---|
+| `terminal`, `terminal_prox` | final image only | without, with |
+| `dense`, `dense_prox` | every jump, from the jump estimate | without, with |
+| `dense_blurry` (main only) | every jump, from the blurry denoiser | without |
+
+`dense_blurry` is the control for RQ1: same reward formula and cost as `dense`, but with the estimate that is at chance level
+early on. If RQ1 matters for training, it should learn worse than `dense`.
+
+Estimates for 2 × 2080 Ti: each pilot ~45 min, main ~8 h. The pilot's `train_secs` column gives the real speed. Everything can be
 stopped and restarted with the same command. Results go to `results_ctm/lora/<settings>/`: `summary.md`, `curves.png`, and
 per run `samples.png`, `train_log.csv` and the adapter `lora.pt`.
 
@@ -141,7 +169,7 @@ per run `samples.png`, `train_log.csv` and the adapter `lora.pt`.
 | `kl_ref`, FID and recall of the `_prox` runs | KL clearly lower than without, FID better | no effect: larger `PROX`. Reward does not move: smaller `PROX` |
 | `samples.png` | normal images | strange images with a high reward are reward hacking: keep them for the report |
 
-Use the same settings for all four configurations, and choose them before starting `main`.
+Use the same settings for all configurations, and choose them before starting `main`.
 
 **What is trained**
 * 4 jumps with γ-sampling. The first 3 are random, so they are Gaussian policies with a log-probability. The last jump has no
@@ -160,7 +188,7 @@ Use the same settings for all four configurations, and choose them before starti
 
 * **If it does not learn by 20 December, evening:** one simpler setup on 21 December (one reward, no proximity
   comparison). If that fails too, report it as a negative result.
-* **If it is too slow:** go to 2 seeds (`SEEDS="0 1"`) before dropping any of the four configurations.
+* **If it is too slow:** go to 2 seeds (`SEEDS="0 1"`) before dropping any of the configurations.
 
 ## Step 4 — Small controller check on CTM
 
@@ -208,6 +236,7 @@ Always show recall next to precision; the midterm deck left it out.
 5. **CTM ends at σ = 0.002, not 0**, and was trained on 18 fixed noise levels. The wrapper follows both.
 6. **Only the random jumps are fine-tuned.** The last jump and the clean estimate stay the original CTM (see step 3).
 7. **The unconditional task is "draw any of the 5 classes"**, not "draw this class", because that model takes no label.
+8. **A fifth configuration, `dense_blurry`**, was added after step 2. It links RQ1 (is the estimate reliable?) to training.
 
 ## Files added so far
 

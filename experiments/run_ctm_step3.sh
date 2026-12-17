@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Step 3 of the final plan: LoRA fine-tuning of the CTM. Uses every visible GPU. Safe to re-run: finished runs are
 # skipped, interrupted ones continue from their last checkpoint.
-#   KIND=uncond GAMMA=0.5 bash experiments/run_ctm_step3.sh pilot   # short runs with seed 0, to see if it learns
-#   KIND=uncond GAMMA=0.5 bash experiments/run_ctm_step3.sh main    # 2 x 2 design, 3 seeds
-# KIND and GAMMA are required: they are decided from the results of steps 1 and 2.
-# Optional: PROX (weight of the proximity term), LR, EPOCHS, SEEDS="0 1 2", EXTRA="--fp32".
+#   bash experiments/run_ctm_step3.sh pilot   # 4 short runs with seed 0, to see if it learns
+#   bash experiments/run_ctm_step3.sh main    # 5 configurations, 3 seeds
+# The defaults KIND=uncond and GAMMA=0.5 were chosen from the results of steps 1 and 2 (docs/05, step 3).
+# Optional: KIND, GAMMA, PROX (weight of the proximity term), LR, EPOCHS, SEEDS="0 1 2", EXTRA="--fp32".
 cd "$(dirname "$0")/.." || exit 1
 PY="${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python)}"
 MODE="${1:-}"
-case "$MODE" in pilot|main) ;; *) echo "usage: KIND=... GAMMA=... bash $0 pilot|main"; exit 2 ;; esac
-: "${KIND:?set KIND=cond or KIND=uncond}" "${GAMMA:?set GAMMA, for example GAMMA=0.5}"
-PROX="${PROX:-0.01}" LR="${LR:-1e-4}"
+case "$MODE" in pilot|main) ;; *) echo "usage: bash $0 pilot|main"; exit 2 ;; esac
+KIND="${KIND:-uncond}" GAMMA="${GAMMA:-0.5}" PROX="${PROX:-0.01}" LR="${LR:-1e-4}"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 GPUS=$("$PY" -c "import torch; print(torch.cuda.device_count())")
 [ "$GPUS" -ge 1 ] || { echo "no CUDA GPU found"; exit 1; }
@@ -26,6 +25,8 @@ for s in $SEEDS; do
   # in this order each of two GPUs gets one dense run (slower) and one terminal run per seed
   JOBS+=("terminal terminal 0 $s $EPOCHS" "dense dense 0 $s $EPOCHS"
          "dense_prox dense $PROX $s $EPOCHS" "terminal_prox terminal $PROX $s $EPOCHS")
+  # control: the same dense reward with the estimate that step 2 found unreliable
+  [ "$MODE" = main ] && JOBS+=("dense_blurry dense_blurry 0 $s $EPOCHS")
 done
 
 worker() {  # $1 = GPU: takes every GPUS-th job

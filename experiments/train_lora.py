@@ -15,8 +15,11 @@ random jumps only.
 Rewards, with Φ_k = Q(x̂₀(x_k)) and Q from the ResNet-18:
     terminal   0 for every jump but the last random one, which gets Q(final image)
     dense      r_k = Φ_{k+1} - Φ_k                                                        (proposal, Eq. 1)
+    dense_blurry   the same, but Φ_k for k < K - 1 scores the blurry denoiser output g_0(x_k, t_k, t_k) instead of x̂₀.
+               Step 2 showed that it says nothing about the final image early on, so this tests whether a dense reward
+               needs a reliable estimate. Φ_{K-1} is still Q(final image).
 The final image is x̂₀(x_{K-1}), so Φ_{K-1} = Q(final image), and the dense rewards of a path add up to Q(final) - Φ_0.
-Φ_0 does not depend on any action and Φ never changes during training, so both rewards have the same optimal policy
+Φ_0 does not depend on any action and Φ never changes during training, so all rewards have the same optimal policy
 (potential-based shaping). The step cost of Eq. 1 is the same for every path here, because the schedule is fixed.
 
 Advantages: GAE(λ) with the batch mean per jump (and per class) as the value; no critic. With λ = 1, dense is the
@@ -80,6 +83,12 @@ class Env:
         with adapter(self.net, False):
             return self.net(x, t, torch.full_like(t, SIGMA_MIN), lab if self.cond else None)
 
+    def blurry(self, x, k, lab):
+        """The original CTM's denoiser output at state k: the mean of all images that fit x, as EDM's network gives."""
+        self.calls += len(x)
+        with adapter(self.net, False):
+            return self.net.denoiser(x, self.t[k].expand(len(x)), lab if self.cond else None)
+
 
 def score(clf, x, lab, cond):
     """Per image: the task score under a classifier, and whether its top class is a correct one."""
@@ -91,15 +100,16 @@ def score(clf, x, lab, cond):
 
 
 @torch.no_grad()
-def rollout(env, Q, n, dense, gen=None, tuned=True):
+def rollout(env, Q, n, estimate=None, gen=None, tuned=True):
     """n paths. Returns states, actions and means of the random jumps (n_act, n, ...), Φ, and the final images.
-    Φ is only computed for the states the reward needs, so a terminal reward costs K calls and a dense one 2K - 1."""
+    estimate: env.clean or env.blurry, scored at every state for a dense reward; None for a terminal reward, which then
+    costs K calls per path instead of 2K - 1."""
     lab = env.labels(n)
     x = env.noise(n, gen)
     X, M, Y, phi = [], [], [], []
     for k in range(env.n_act):
-        if dense:
-            phi.append(score(Q, env.clean(x, k, lab), lab, env.cond)[0])
+        if estimate is not None:
+            phi.append(score(Q, estimate(x, k, lab), lab, env.cond)[0])
         m = env.mean(x, torch.full((n,), k, device=DEVICE), lab, tuned)
         y = m + env.std[k] * torch.randn(x.shape, device=DEVICE, generator=gen)
         X.append(x); M.append(m); Y.append(y)
@@ -191,7 +201,7 @@ def evaluate(env, Q, E, n, batch, seed):
     gen = torch.Generator(device=DEVICE).manual_seed(seed)
     imgs, q, hit, top = [], [], [], []
     for s in range(0, n, batch):
-        b = rollout(env, Q, min(batch, n - s), dense=False, gen=gen)
+        b = rollout(env, Q, min(batch, n - s), gen=gen)
         _, h, c = score(E, b["final"], b["lab"], env.cond)
         imgs.append(to_uint8(b["final"]).cpu()); q.append(b["phi"][-1]); hit.append(h); top.append(c)
     env.calls = calls  # evaluation is not training cost
@@ -253,12 +263,13 @@ def train(a):
         print(f"{out.name} epoch {epoch}: reward {d['p_reward']:.3f}, held-out {d['acc_eval']:.3f}", flush=True)
         return {f"eval_{k}": v for k, v in d.items()}
 
-    dense = a.reward == "dense"
+    estimate = {"terminal": None, "dense": env.clean, "dense_blurry": env.blurry}[a.reward]
+    dense = estimate is not None
     if start == 0 and a.epochs > 0:
         log.append({"epoch": 0, "calls": 0, "secs": 0.0, **monitor(0)})
     for ep in range(start + 1, a.epochs + 1):
         t0 = time.time()
-        parts = [rollout(env, Q, min(a.roll_batch, a.traj - s), dense) for s in range(0, a.traj, a.roll_batch)]
+        parts = [rollout(env, Q, min(a.roll_batch, a.traj - s), estimate) for s in range(0, a.traj, a.roll_batch)]
         b = {key: torch.cat([p[key] for p in parts], 0 if key in ("lab", "final") else 1) for key in parts[0]}
         adv = advantages(b["phi"], b["lab"], env.cond, dense, env.n_act, a.lam)
         stats = update(env, opt, scaler, params, b, adv, a)
@@ -338,7 +349,7 @@ def parser():
     ap.add_argument("--out", default=str(ROOT / "results_ctm" / "lora"))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--kind", choices=["cond", "uncond"], default="uncond")
-    ap.add_argument("--reward", choices=["dense", "terminal"], default="dense")
+    ap.add_argument("--reward", choices=["dense", "dense_blurry", "terminal"], default="dense")
     ap.add_argument("--prox", type=float, default=0.0, help="weight of the KL to the original CTM")
     ap.add_argument("--jumps", type=int, default=4)
     ap.add_argument("--gamma", type=float, default=0.5)
