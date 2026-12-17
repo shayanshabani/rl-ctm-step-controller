@@ -1,6 +1,6 @@
 # Run the step 3 pilot, then stop
 
-For the person (or AI agent) running the GPU experiments. Steps 1 and 2 are done; thank you. This file is all you need now.
+This file is all you need now.
 
 **Your job:** run two short pilots (about 1.5 hours together on 2 × RTX 2080 Ti, estimate), send the results to Shayan, and wait.
 **Not your job:** the `main` run, or choosing settings.
@@ -9,8 +9,7 @@ For the person (or AI agent) running the GPU experiments. Steps 1 and 2 are done
 
 1. Run everything from the repository root, on the same machine as steps 1 and 2. Keep its `.venv`, `pretrained/` and `data/`.
 2. Do not change the code or the settings.
-3. Do not commit or push. Shayan does all git operations.
-4. If something fails, follow "Problems". Do not work around it.
+3. If something fails, follow "Problems". Do not work around it.
 
 ## 1. Run
 
