@@ -214,6 +214,27 @@ Use the same settings for all configurations, and choose them before starting `m
   comparison). If that fails too, report it as a negative result.
 * **If it is too slow:** go to 2 seeds (`SEEDS="0 1"`) before dropping any of the configurations.
 
+## Step 3b — Extra baselines (second server, RTX PRO 6000; code ready)
+
+Run by a friend with `RUN_BASELINES_EXTRA.md`: `bash experiments/run_baselines_extra.sh all`, about 3 h (estimate).
+Results go to `results_ctm/baselines_extra/`, separate from the main run.
+
+| Part | Baseline | Why |
+|---|---|---|
+| 1 | Best-of-N (1 and 4 jumps) and the conditional CTM as a ceiling | What you get **without** training, at a known sampling cost |
+| 2 | CoCA (arXiv 2505.19196), its advantage formula ported from the authors' code, 3 seeds | A recent step-level credit method: it splits the **final** reward by how much each step moved x̂₀ towards the final image, and never scores x̂₀ with the reward |
+| 3 | Reward-gradient fine-tuning (ReFL/DRaFT), 2 learning rates × 3 seeds | The non-RL alternative; FewStepRL (arXiv 2611.08240) found it strongest for few-step models |
+
+CoCA keeps our PPO settings (clip range, learning rate, epochs) so that only the advantages differ; the authors tuned
+theirs for 50-step Stable Diffusion. Its x̂₀ is CTM's jump estimate, as for dense.
+
+Our existing runs already stand for published methods: `terminal` = DDPO / RLCM, `terminal_prox` = DPOK.
+
+**Positioning (from the literature check on 18 December):** dense rewards from the predicted clean image in few-step
+models already exist (SDPO, arXiv 2411.11727). Our contribution is the controlled answer to *when* they help: the
+reliability of the intermediate estimate (step 2 + `dense_blurry`), with a reward design that keeps the optimal policy
+of the terminal reward. Name SDPO, CoCA and TempFlow-GRPO in the related work.
+
 ## Step 4 — Small controller check on CTM
 
 Score a set of fixed schedules first. Train the PPO controller only if they differ clearly. Set `RLCTM_LEVELS=17`, so the
@@ -277,4 +298,7 @@ Always show recall next to precision; the midterm deck left it out.
 | `experiments/ctm_lora.py` | Step 3: LoRA adapters that can be switched on and off |
 | `experiments/train_lora.py` | Step 3: `train` and `table` |
 | `experiments/run_ctm_step3.sh` | Step 3: `pilot` and `main` |
+| `experiments/train_refl.py` | Step 3b: reward-gradient baseline (same outputs as `train_lora.py`) |
+| `experiments/reference_baselines.py` | Step 3b: best-of-N and the conditional ceiling |
+| `experiments/run_baselines_extra.sh` | Step 3b: runs all extra baselines |
 | `third_party/ctm/` | The authors' network code and licence |

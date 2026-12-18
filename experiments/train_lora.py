@@ -18,6 +18,9 @@ Rewards, with Φ_k = Q(x̂₀(x_k)) and Q from the ResNet-18:
     dense_blurry   the same, but Φ_k for k < K - 1 scores the blurry denoiser output g_0(x_k, t_k, t_k) instead of x̂₀.
                Step 2 showed that it says nothing about the final image early on, so this tests whether a dense reward
                needs a reliable estimate. Φ_{K-1} is still Q(final image).
+    coca       baseline: CoCA (arXiv 2505.19196), following its code (github.com/Lil-Shake/CoCA, scripts/train_coca.py
+               and pipeline_with_logprob_coca.py, commit cf2ce87). See coca_advantages. The reward model scores only
+               the final image; the estimates cost the same network calls as dense.
 The final image is x̂₀(x_{K-1}), so Φ_{K-1} = Q(final image), and the dense rewards of a path add up to Q(final) - Φ_0.
 Φ_0 does not depend on any action and Φ never changes during training, so all rewards have the same optimal policy
 (potential-based shaping). The step cost of Eq. 1 is the same for every path here, because the schedule is fixed.
@@ -100,35 +103,70 @@ def score(clf, x, lab, cond):
 
 
 @torch.no_grad()
-def rollout(env, Q, n, estimate=None, gen=None, tuned=True):
+def rollout(env, Q, n, estimate=None, gen=None, tuned=True, score_states=True):
     """n paths. Returns states, actions and means of the random jumps (n_act, n, ...), Φ, and the final images.
     estimate: env.clean or env.blurry, scored at every state for a dense reward; None for a terminal reward, which then
-    costs K calls per path instead of 2K - 1."""
+    costs K calls per path instead of 2K - 1. score_states=False keeps the estimates ("est") instead of scoring them."""
     lab = env.labels(n)
     x = env.noise(n, gen)
-    X, M, Y, phi = [], [], [], []
+    X, M, Y, phi, est = [], [], [], [], []
     for k in range(env.n_act):
-        if estimate is not None:
+        if estimate is not None and score_states:
             phi.append(score(Q, estimate(x, k, lab), lab, env.cond)[0])
+        elif estimate is not None:
+            est.append(estimate(x, k, lab))
         m = env.mean(x, torch.full((n,), k, device=DEVICE), lab, tuned)
         y = m + env.std[k] * torch.randn(x.shape, device=DEVICE, generator=gen)
         X.append(x); M.append(m); Y.append(y)
         x = y
     final = env.clean(x, env.n_act, lab)
     phi.append(score(Q, final, lab, env.cond)[0])
-    return {"x": torch.stack(X), "mean": torch.stack(M), "y": torch.stack(Y), "phi": torch.stack(phi), "lab": lab,
-            "final": final}
+    out = {"x": torch.stack(X), "mean": torch.stack(M), "y": torch.stack(Y), "phi": torch.stack(phi), "lab": lab,
+           "final": final}
+    if est:
+        out["est"] = torch.stack(est)
+    return out
 
 
-def advantages(phi, lab, cond, dense, n_act, lam):
-    """GAE(λ) per jump, (n_act, n). phi: Φ at every state if dense, otherwise only the final one."""
-    if dense:
-        r = phi[1:] - phi[:-1]
-    else:
-        r = torch.zeros(n_act, phi.shape[1], device=phi.device)
-        r[-1] = phi[-1]
+def coca_advantages(b, lab, cond, clip=5.0):
+    """CoCA's advantages, (n_act, n), as in the authors' code with temporal_alpha = 0 and one step per window:
+      1. A = the final reward standardised (per class if cond; the authors: per prompt), clipped to ±5
+      2. c_k = cosine similarity of x̂₀ at state k and the final image, c_{K-1} = 1 (the final image itself)
+      3. w_k = (c_{k+1} - c_k) / (c_{K-1} - c_0): the share of the total change made by jump k (may be negative)
+      4. jump k gets A · Σ_{j >= k} w_j, and these are standardised together, clipped to ±5 in the update
+    Their x̂₀ is the DDIM estimate, free in their sampler; ours is CTM's jump estimate, the same as dense uses.
+    Not taken over: their running buffer of past rewards per prompt (here: the current batch)."""
+    q = b["phi"][-1]
+    A = torch.empty_like(q)
+    for c in (lab.unique() if cond else [None]):
+        m = lab == c if cond else torch.ones_like(lab, dtype=torch.bool)
+        A[m] = (q[m] - q[m].mean()) / (q[m].std(unbiased=False) + 1e-6)
+    A = A.clamp(-clip, clip)
+    sim = torch.nn.functional.cosine_similarity(b["est"].flatten(2), b["final"].flatten(1)[None], dim=-1)
+    sim = torch.cat([sim, torch.ones_like(sim[:1])])
+    gain = sim[1:] - sim[:-1]
+    total = gain.sum(0, keepdim=True)  # = 1 - c_0 >= 0
+    w = torch.where(total > 1e-4, gain / total.clamp(min=1e-4), torch.full_like(gain, 1 / gain.shape[0]))
+    togo = w.flip(0).cumsum(0).flip(0)
+    adv = A * togo
+    return ((adv - adv.mean()) / (adv.std(unbiased=False) + 1e-6)).clamp(-clip, clip)
+
+
+def step_rewards(b, reward, n_act):
+    """Reward of each random jump, (n_act, n)."""
+    phi = b["phi"]
+    if reward in ("dense", "dense_blurry"):
+        return phi[1:] - phi[:-1]
+    r = torch.zeros(n_act, phi.shape[1], device=phi.device)
+    r[-1] = phi[-1]  # terminal
+    return r
+
+
+def advantages(r, lab, cond, lam):
+    """GAE(λ) per jump, (n_act, n), from the rewards of step_rewards."""
+    n_act = r.shape[0]
     togo = r.flip(0).cumsum(0).flip(0)
-    value = torch.zeros(n_act + 1, phi.shape[1], device=phi.device)  # value after the last random jump is 0
+    value = torch.zeros(n_act + 1, r.shape[1], device=r.device)  # value after the last random jump is 0
     for c in (lab.unique() if cond else [None]):
         m = lab == c if cond else torch.ones_like(lab, dtype=torch.bool)
         value[:-1, m] = togo[:, m].mean(1, keepdim=True)
@@ -265,15 +303,18 @@ def train(a):
         print(f"{out.name} epoch {epoch}: reward {d['p_reward']:.3f}, held-out {d['acc_eval']:.3f}", flush=True)
         return {f"eval_{k}": v for k, v in d.items()}
 
-    estimate = {"terminal": None, "dense": env.clean, "dense_blurry": env.blurry}[a.reward]
-    dense = estimate is not None
+    estimate = {"terminal": None, "dense": env.clean, "dense_blurry": env.blurry, "coca": env.clean}[a.reward]
     if start == 0 and a.epochs > 0:
         log.append({"epoch": 0, "calls": 0, "secs": 0.0, **monitor(0)})
     for ep in range(start + 1, a.epochs + 1):
         t0 = time.time()
-        parts = [rollout(env, Q, min(a.roll_batch, a.traj - s), estimate) for s in range(0, a.traj, a.roll_batch)]
+        parts = [rollout(env, Q, min(a.roll_batch, a.traj - s), estimate, score_states=a.reward != "coca")
+                 for s in range(0, a.traj, a.roll_batch)]
         b = {key: torch.cat([p[key] for p in parts], 0 if key in ("lab", "final") else 1) for key in parts[0]}
-        adv = advantages(b["phi"], b["lab"], env.cond, dense, env.n_act, a.lam)
+        if a.reward == "coca":
+            adv = coca_advantages(b, b["lab"], env.cond)
+        else:
+            adv = advantages(step_rewards(b, a.reward, env.n_act), b["lab"], env.cond, a.lam)
         stats = update(env, opt, scaler, params, b, adv, a)
         if not all(bool(torch.isfinite(p).all()) for p in params):
             raise SystemExit(f"{out.name}: weights are not finite after epoch {ep}; try a smaller --lr")
@@ -361,7 +402,7 @@ def parser():
     ap.add_argument("--out", default=str(ROOT / "results_ctm" / "lora"))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--kind", choices=["cond", "uncond"], default="uncond")
-    ap.add_argument("--reward", choices=["dense", "dense_blurry", "terminal"], default="dense")
+    ap.add_argument("--reward", choices=["dense", "dense_blurry", "terminal", "coca"], default="dense")
     ap.add_argument("--prox", type=float, default=0.0, help="weight of the KL to the original CTM")
     ap.add_argument("--jumps", type=int, default=4)
     ap.add_argument("--gamma", type=float, default=0.5)
