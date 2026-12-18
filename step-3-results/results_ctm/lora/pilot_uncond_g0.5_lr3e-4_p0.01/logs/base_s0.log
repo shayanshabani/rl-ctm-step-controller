@@ -1,0 +1,3 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+base_s0: 2.09 M trainable parameters
+base_s0 FINAL {"p_reward": 0.467, "acc_eval": 0.4766, "share_airplane": 0.1014, "share_automobile": 0.0954, "share_bird": 0.0874, "share_cat": 0.102, "share_frog": 0.0904, "n": 5000, "fid": 23.6574, "precision": 0.5408, "recall": 0.6323, "train_calls": 0, "train_secs": 0.0}

@@ -1,0 +1,8 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+terminal_prox_s0: 2.09 M trainable parameters
+terminal_prox_s0 epoch 0: reward 0.487, held-out 0.478
+terminal_prox_s0 epoch 10: reward 0.492, held-out 0.480
+terminal_prox_s0 epoch 20: reward 0.497, held-out 0.496
+terminal_prox_s0 epoch 30: reward 0.506, held-out 0.492
+terminal_prox_s0 epoch 40: reward 0.509, held-out 0.500
+terminal_prox_s0 FINAL {"p_reward": 0.4903, "acc_eval": 0.497, "share_airplane": 0.1082, "share_automobile": 0.0974, "share_bird": 0.0912, "share_cat": 0.1028, "share_frog": 0.0974, "n": 5000, "fid": 21.7942, "precision": 0.5518, "recall": 0.634, "train_calls": 246250, "train_secs": 837.4812}

@@ -3,13 +3,13 @@
 # skipped, interrupted ones continue from their last checkpoint.
 #   bash experiments/run_ctm_step3.sh pilot   # 4 short runs with seed 0, to see if it learns
 #   bash experiments/run_ctm_step3.sh main    # 5 configurations, 3 seeds
-# The defaults KIND=uncond and GAMMA=0.5 were chosen from the results of steps 1 and 2 (docs/05, step 3).
+# The defaults KIND=uncond and GAMMA=0.5 come from steps 1 and 2, LR=3e-4 from the pilot (docs/05, step 3).
 # Optional: KIND, GAMMA, PROX (weight of the proximity term), LR, EPOCHS, SEEDS="0 1 2", EXTRA="--fp32".
 cd "$(dirname "$0")/.." || exit 1
 PY="${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python)}"
 MODE="${1:-}"
 case "$MODE" in pilot|main) ;; *) echo "usage: bash $0 pilot|main"; exit 2 ;; esac
-KIND="${KIND:-uncond}" GAMMA="${GAMMA:-0.5}" PROX="${PROX:-0.01}" LR="${LR:-1e-4}"
+KIND="${KIND:-uncond}" GAMMA="${GAMMA:-0.5}" PROX="${PROX:-0.01}" LR="${LR:-3e-4}"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 GPUS=$("$PY" -c "import torch; print(torch.cuda.device_count())")
 [ "$GPUS" -ge 1 ] || { echo "no CUDA GPU found"; exit 1; }

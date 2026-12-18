@@ -1,0 +1,44 @@
+Step 3 pilot report
+LR=1e-4 finished:   yes     run time: 35 min
+LR=3e-4 finished:   yes     run time: 32 min
+Anything unusual (errors, restarts): none. No FAILED lines, no restarts, no EXTRA options, default settings
+  (uncond, gamma 0.5, PROX 0.01, 40 epochs, seed 0), 2 x RTX 2080 Ti, same machine and .venv as steps 1 and 2.
+
+Diagnostics from train_log.csv (40 epochs each; kl_ref is only computed for the _prox runs):
+  run                kl_start max   skipped   stopped epochs   kl_ref (last epoch)
+  LR=1e-4 terminal       0.004          0          1/40            -
+  LR=1e-4 dense          0.004          0          8/40            -
+  LR=1e-4 terminal_prox  0.004          0          1/40          0.35
+  LR=1e-4 dense_prox     0.004          0          4/40          0.36
+  LR=3e-4 terminal       0.004          1         24/40            -
+  LR=3e-4 dense          0.003          0         35/40            -
+  LR=3e-4 terminal_prox  0.003          0         25/40          0.89
+  LR=3e-4 dense_prox     0.005          0         34/40          0.98
+  Class shares (share_*) stay between 0.09 and 0.13 for all 5 classes in every run: no collapse onto one class.
+  samples.png: normal images in every run, no sign of reward hacking.
+
+===== results_ctm/lora/pilot_uncond_g0.5_lr1e-4_p0.01/summary.md =====
+# LoRA fine-tuning
+
+Made by `experiments/train_lora.py table`. Mean ± standard deviation over seeds. FID, precision and recall against the 5 target classes.
+
+| Run | Seeds | Reward | Held-out accuracy | FID-5k | Precision | Recall | Training calls | Training seconds |
+|---|---|---|---|---|---|---|---|---|
+| base | 1 | 0.467 | 0.477 | 23.7 | 0.541 | 0.632 | 0 | 0 |
+| dense | 1 | 0.505 | 0.515 | 20.3 | 0.559 | 0.625 | 254375 | 883 |
+| dense_prox | 1 | 0.492 | 0.502 | 21.3 | 0.551 | 0.637 | 318000 | 883 |
+| terminal | 1 | 0.473 | 0.481 | 23.2 | 0.542 | 0.632 | 199875 | 697 |
+| terminal_prox | 1 | 0.472 | 0.481 | 23.3 | 0.542 | 0.633 | 259750 | 913 |
+
+===== results_ctm/lora/pilot_uncond_g0.5_lr3e-4_p0.01/summary.md =====
+# LoRA fine-tuning
+
+Made by `experiments/train_lora.py table`. Mean ± standard deviation over seeds. FID, precision and recall against the 5 target classes.
+
+| Run | Seeds | Reward | Held-out accuracy | FID-5k | Precision | Recall | Training calls | Training seconds |
+|---|---|---|---|---|---|---|---|---|
+| base | 1 | 0.467 | 0.477 | 23.7 | 0.541 | 0.632 | 0 | 0 |
+| dense | 1 | 0.565 | 0.575 | 16.8 | 0.597 | 0.616 | 230625 | 765 |
+| dense_prox | 1 | 0.540 | 0.551 | 18.1 | 0.579 | 0.628 | 293875 | 768 |
+| terminal | 1 | 0.490 | 0.497 | 21.9 | 0.552 | 0.635 | 185250 | 628 |
+| terminal_prox | 1 | 0.490 | 0.497 | 21.8 | 0.552 | 0.634 | 246250 | 837 |

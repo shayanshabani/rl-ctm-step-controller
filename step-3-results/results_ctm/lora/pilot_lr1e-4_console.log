@@ -1,0 +1,24 @@
+ctm-cifar10-cond.pt: already there, checksum OK
+ctm-cifar10-uncond.pt: already there, checksum OK
+02:31 GPU 1: terminal seed 0 started, log in results_ctm/lora/pilot_uncond_g0.5_lr1e-4_p0.01/logs/terminal_s0.log
+02:31 GPU 0: base seed 0 started, log in results_ctm/lora/pilot_uncond_g0.5_lr1e-4_p0.01/logs/base_s0.log
+02:33 GPU 0: base seed 0 done
+02:33 GPU 0: dense seed 0 started, log in results_ctm/lora/pilot_uncond_g0.5_lr1e-4_p0.01/logs/dense_s0.log
+02:45 GPU 1: terminal seed 0 done
+02:45 GPU 1: dense_prox seed 0 started, log in results_ctm/lora/pilot_uncond_g0.5_lr1e-4_p0.01/logs/dense_prox_s0.log
+02:50 GPU 0: dense seed 0 done
+02:50 GPU 0: terminal_prox seed 0 started, log in results_ctm/lora/pilot_uncond_g0.5_lr1e-4_p0.01/logs/terminal_prox_s0.log
+03:01 GPU 1: dense_prox seed 0 done
+03:07 GPU 0: terminal_prox seed 0 done
+# LoRA fine-tuning
+
+Made by `experiments/train_lora.py table`. Mean ± standard deviation over seeds. FID, precision and recall against the 5 target classes.
+
+| Run | Seeds | Reward | Held-out accuracy | FID-5k | Precision | Recall | Training calls | Training seconds |
+|---|---|---|---|---|---|---|---|---|
+| base | 1 | 0.467 | 0.477 | 23.7 | 0.541 | 0.632 | 0 | 0 |
+| dense | 1 | 0.505 | 0.515 | 20.3 | 0.559 | 0.625 | 254375 | 883 |
+| dense_prox | 1 | 0.492 | 0.502 | 21.3 | 0.551 | 0.637 | 318000 | 883 |
+| terminal | 1 | 0.473 | 0.481 | 23.2 | 0.542 | 0.632 | 199875 | 697 |
+| terminal_prox | 1 | 0.472 | 0.481 | 23.3 | 0.542 | 0.633 | 259750 | 913 |
+EXIT 0, 35 min

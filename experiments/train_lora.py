@@ -148,11 +148,14 @@ def update(env, opt, scaler, params, b, adv, a):
     lab = b["lab"].repeat(K)
     x, y, m_old = (b[key].flatten(0, 1) for key in ["x", "y", "mean"])
     adv = (adv / (adv.std() + 1e-8)).flatten()
-    m_ref = None
-    if a.prox > 0:
-        with torch.no_grad():
-            m_ref = torch.cat([env.mean(x[i], k_all[i], lab[i], tuned=False)
-                               for i in torch.arange(K * n, device=DEVICE).split(a.roll_batch)])
+    # the original CTM's means: the proximity term needs them, and every run logs its drift (kl_ref) from them, so the
+    # runs with and without the term can be compared. Without the term they only measure, so they are not training cost.
+    calls = env.calls
+    with torch.no_grad():
+        m_ref = torch.cat([env.mean(x[i], k_all[i], lab[i], tuned=False)
+                           for i in torch.arange(K * n, device=DEVICE).split(a.roll_batch)])
+    if a.prox == 0:
+        env.calls = calls
     logs, first_kl, skipped = [], None, 0
     for _ in range(a.ppo_epochs):
         for mb in torch.randperm(K * n, device=DEVICE).split(a.minibatch):
@@ -165,10 +168,9 @@ def update(env, opt, scaler, params, b, adv, a):
                 logr = 0.5 * (z_old ** 2 - z ** 2).sum((1, 2, 3))  # log π_new(y) - log π_old(y)
                 ratio = logr.clamp(max=20).exp()
                 pg = -torch.min(ratio * adv[i], ratio.clamp(1 - a.clip, 1 + a.clip) * adv[i])
-                kl_ref = torch.zeros_like(pg)
-                if m_ref is not None:
-                    kl_ref = 0.5 * (((m - m_ref[i]) / std) ** 2).sum((1, 2, 3))
-                scaler.scale((pg + a.prox * kl_ref).sum() / len(mb)).backward()
+                kl_ref = 0.5 * (((m - m_ref[i]) / std) ** 2).sum((1, 2, 3))
+                loss = pg + a.prox * kl_ref if a.prox > 0 else pg
+                scaler.scale(loss.sum() / len(mb)).backward()
                 with torch.no_grad():
                     kl_old = 0.5 * (((m - m_old[i]) / std) ** 2).sum((1, 2, 3))
                     stat += torch.stack([pg.sum(), kl_old.sum(), ((ratio - 1).abs() > a.clip).float().sum(),
@@ -307,36 +309,46 @@ def table(a):
     rows, curves = [], {}
     for f in sorted(root.glob("*/final.json")):
         cfg = json.load(open(f.parent / "config.json"))
-        rows.append({"run": cfg["name"], **json.load(open(f))})
+        row = {"run": cfg["name"], **json.load(open(f))}
         if (f.parent / "train_log.csv").exists():
-            curves.setdefault(cfg["name"], []).append(pd.read_csv(f.parent / "train_log.csv"))
+            L = pd.read_csv(f.parent / "train_log.csv")
+            curves.setdefault(cfg["name"], []).append(L)
+            row["drift"] = L["kl_ref"].dropna().tail(5).mean()  # KL to the original CTM per jump, last 5 epochs
+        rows.append(row)
     if not rows:
         raise SystemExit(f"no finished runs in {root}")
     df = pd.DataFrame(rows)
     df.to_csv(root / "summary.csv", index=False)
     cols = [("p_reward", "Reward", 3), ("acc_eval", "Held-out accuracy", 3), ("fid", "FID-5k", 1),
             ("precision", "Precision", 3), ("recall", "Recall", 3), ("train_calls", "Training calls", 0),
-            ("train_secs", "Training seconds", 0)]
+            ("train_secs", "Training seconds", 0), ("drift", "Drift (KL to original)", 2)]
     lines = ["# LoRA fine-tuning", "", "Made by `experiments/train_lora.py table`. Mean ± standard deviation over seeds. "
              "FID, precision and recall against the 5 target classes.", "",
              "| Run | Seeds | " + " | ".join(c[1] for c in cols) + " |", "|---" * (len(cols) + 2) + "|"]
+    if "drift" not in df:
+        df["drift"] = float("nan")
     for name, g in df.groupby("run"):
-        cells = [f"{g[c].mean():.{d}f}" + (f" ± {g[c].std():.{d}f}" if len(g) > 1 else "") for c, _, d in cols]
+        cells = ["-" if g[c].isna().all() else f"{g[c].mean():.{d}f}" + (f" ± {g[c].std():.{d}f}" if g[c].count() > 1 else "")
+                 for c, _, d in cols]
         lines.append(f"| {name} | {len(g)} | " + " | ".join(cells) + " |")
     (root / "summary.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     if not curves:
         return
-    fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
+    fig, axes = plt.subplots(1, 4, figsize=(18, 3.8))
     for name, logs in curves.items():
         L = pd.concat(logs)
-        ev = L.dropna(subset=["eval_p_reward"]).groupby("epoch").mean(numeric_only=True)
+        ev = L.dropna(subset=["eval_p_reward"]).groupby("epoch").mean(numeric_only=True)  # mean over seeds
         axes[0].plot(ev.index, ev["eval_p_reward"], label=name)
-        axes[1].plot(ev.index, ev["eval_acc_eval"], label=name)
-        tr = L.dropna(subset=["adv_std_raw"]).groupby("epoch").mean(numeric_only=True)
-        axes[2].plot(tr.index, tr["adv_std_raw"], label=name)
-    for ax, title in zip(axes, ["Reward (fixed noise)", "Held-out accuracy (fixed noise)", "Advantage spread (raw)"]):
+        axes[1].plot(ev["calls"] / 1e3, ev["eval_p_reward"], label=name)  # same compute: dense costs more per epoch
+        axes[2].plot(ev.index, ev["eval_acc_eval"], label=name)
+        tr = L.dropna(subset=["kl_ref"]).groupby("epoch").mean(numeric_only=True)
+        axes[3].plot(tr.index, tr["kl_ref"], label=name)
+    titles = ["Reward (fixed noise)", "Reward against training cost", "Held-out accuracy (fixed noise)",
+              "Drift: KL to the original CTM"]
+    for ax, title in zip(axes, titles):
         ax.set_title(title); ax.set_xlabel("epoch"); ax.grid(alpha=0.3)
+    axes[1].set_xlabel("network calls (thousands)")
     axes[0].legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(root / "curves.png", dpi=160)

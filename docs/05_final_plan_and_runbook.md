@@ -4,14 +4,14 @@
 
 This file says what each of us runs, in order. Update the status table when something finishes.
 
-**Running the GPU experiments? Steps 1 and 2 are done. Now follow `RUN_STEP_3_PILOT.md` in the root folder, and stop after
-the pilot.** The full step 3 waits for Shayan's decision.
+**Running the GPU experiments? Steps 1, 2 and the step 3 pilot are done. Now follow `RUN_STEP_3_MAIN.md` in the root
+folder, and stop after it.**
 
 | # | Step | GPU time (2 × 2080 Ti, estimate) | Target date | Status |
 |---|---|---|---|---|
 | 1 | CTM baselines at 1, 2, 4, 8 calls | 52 min (measured) | 18 Dec | **done 17 Dec** |
 | 2 | RQ1 on CTM: is its x̂₀ informative early? | 9 min (measured, one GPU) | 18 Dec | **done 17 Dec** |
-| 3 | LoRA fine-tuning of the CTM: dense vs terminal reward, with and without a proximity term, 3 seeds | ~1.5 h pilots + ~8 h final | 18–22 Dec | **pilot ready to run** |
+| 3 | LoRA fine-tuning of the CTM: dense vs terminal reward, with and without a proximity term, 3 seeds | pilots 35 min each (measured) + ~7 h main | 18–21 Dec | **pilot done 18 Dec; main ready to run** |
 | 4 | Small step-size controller check on CTM | ~1–3 h | 20–21 Dec | code not written yet |
 | 5 | Final evaluation of every model we report | ~2 h | 23 Dec | code not written yet |
 | 6 | Fix the 8-call baseline on the 37-level EDM grid | ~0.5 h | any free GPU | code not written yet |
@@ -133,7 +133,31 @@ There is no pass/fail here: a different result than expected is still a result. 
 
 **Send back:** the whole `results_ctm/` folder.
 
-## Step 3 — LoRA fine-tuning (main contribution; pilot ready, main run waits for Shayan)
+## Results of the step 3 pilot (18 December, `step-3-results/`)
+
+Unconditional CTM, γ = 0.5, 40 epochs, 1 seed. Reward = P(any of the 5 classes) on 500 fixed-noise images.
+
+| Run | LR 1e-4 | LR 3e-4 | FID-5k (3e-4) | Recall (3e-4) |
+|---|---|---|---|---|
+| original CTM | 0.467 | 0.467 | 23.7 | 0.632 |
+| terminal | 0.473 | 0.490 | 21.9 | 0.635 |
+| terminal_prox | 0.472 | 0.490 | 21.8 | 0.634 |
+| **dense** | 0.505 | **0.565** | **16.8** | 0.616 |
+| dense_prox | 0.492 | 0.540 | 18.1 | 0.628 |
+
+* **Dense learns about 4 times faster than terminal** (+0.10 against +0.02 at LR 3e-4), and is still clearly ahead when both
+  are given the same number of network calls. The held-out ViT agrees, so this is not reward hacking. One seed only.
+* **Nothing has converged after 40 epochs**, so the main run uses 150.
+* **LR 3e-4 is better and stable.** It stops early in most epochs (`stopped` 24–35 of 40), which is the KL limit doing
+  its job; no overflows, `kl_start` ≤ 0.005.
+* **Proximity term (0.01):** costs some reward, keeps recall up for dense (0.628 against 0.616). No class collapse:
+  every target class stays at 9–13 % of images, and the samples look normal.
+* The pilot measured drift (`kl_ref`) only in the `_prox` runs. From now on every run logs it; the pilot's 0.00 for the
+  other runs means "not measured".
+
+**Decision: main run with LR 3e-4, 150 epochs, proximity weight 0.01, all 5 configurations, 3 seeds.**
+
+## Step 3 — LoRA fine-tuning (main contribution; main run ready)
 
 **Goal:** does rewarding every jump (dense) train a CTM better or more stably than rewarding only the final image
 (terminal), does that depend on how reliable the intermediate estimate is, and does a proximity term prevent reward hacking?
@@ -141,9 +165,9 @@ There is no pass/fail here: a different result than expected is still a result. 
 **Pilot, then the full design:**
 
 ```bash
-LR=1e-4 bash experiments/run_ctm_step3.sh pilot        # 4 short runs, 1 seed
-LR=3e-4 bash experiments/run_ctm_step3.sh pilot        # the same with a larger learning rate
-LR=<chosen> bash experiments/run_ctm_step3.sh main     # 5 configurations x 3 seeds
+LR=1e-4 bash experiments/run_ctm_step3.sh pilot        # done
+LR=3e-4 bash experiments/run_ctm_step3.sh pilot        # done
+bash experiments/run_ctm_step3.sh main                 # 5 configurations x 3 seeds; LR 3e-4 is now the default
 ```
 
 | Configuration | Reward | Proximity term |
@@ -155,7 +179,7 @@ LR=<chosen> bash experiments/run_ctm_step3.sh main     # 5 configurations x 3 se
 `dense_blurry` is the control for RQ1: same reward formula and cost as `dense`, but with the estimate that is at chance level
 early on. If RQ1 matters for training, it should learn worse than `dense`.
 
-Estimates for 2 × 2080 Ti: each pilot ~45 min, main ~8 h. The pilot's `train_secs` column gives the real speed. Everything can be
+Measured on 2 × 2080 Ti: each pilot 35 min. Main: ~7 h (estimate from the pilot). The pilot's `train_secs` column gives the real speed. Everything can be
 stopped and restarted with the same command. Results go to `results_ctm/lora/<settings>/`: `summary.md`, `curves.png`, and
 per run `samples.png`, `train_log.csv` and the adapter `lora.pt`.
 
@@ -237,6 +261,8 @@ Always show recall next to precision; the midterm deck left it out.
 6. **Only the random jumps are fine-tuned.** The last jump and the clean estimate stay the original CTM (see step 3).
 7. **The unconditional task is "draw any of the 5 classes"**, not "draw this class", because that model takes no label.
 8. **A fifth configuration, `dense_blurry`**, was added after step 2. It links RQ1 (is the estimate reliable?) to training.
+9. **After the pilot:** LR 3e-4 by default; every run logs its drift from the original CTM; `curves.png` shows reward
+   against network calls, so dense and terminal can be compared at the same cost.
 
 ## Files added so far
 
