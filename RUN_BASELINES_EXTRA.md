@@ -1,4 +1,4 @@
-# Extra baselines on one large GPU (RTX PRO 6000), then stop
+# Extra baselines on one GPU (L40S, 48 GB), then stop
 
 For you running the extra baselines. This file is all you need. Thank you for the GPU time!
 
@@ -7,15 +7,21 @@ For you running the extra baselines. This file is all you need. Thank you for th
 
 The script has three parts, in order of priority. If time runs short, part 1 matters most and part 3 least.
 
-| Part | What it does | Training | Time on RTX PRO 6000 (estimate) |
+| Part | What it does | Training | Time on one L40S (estimate) |
 |---|---|---|---|
 | 1. `references` | Best-of-N sampling and a "ceiling" model: how far you get **without** training | none | ~20–30 min |
-| 2. `coca` | A recent method (CoCA, 2025) that gives each step its own share of the final reward: 3 runs | yes | ~45 min |
-| 3. `refl` | Fine-tuning with the reward's gradient instead of RL (ReFL/DRaFT): 6 runs | yes | ~1.5 h |
+| 2. `coca` | A recent method (CoCA, 2025) that gives each step its own share of the final reward: 3 runs | yes | ~1 h |
+| 3. `refl` | Fine-tuning with the reward's gradient instead of RL (ReFL/DRaFT): 6 runs | yes | ~2.5–3 h |
 
-Total: **about 3 hours** plus ~20 min of setup. These are estimates from a slower GPU, so the real time may differ.
-**GPU memory:** up to ~60 GB (part 3 runs 2 trainings at once, ~27 GB each; part 2 runs 3 smaller ones). If less than
-64 GB of GPU memory is free, see "Out of memory" under "Problems". **Disk:** ~15 GB free.
+Total: **about 4–4.5 hours** plus ~20 min of setup. These are estimates scaled from a slower GPU (RTX 2080 Ti), so the
+real time may differ by ±50 %. Part 3 runs one training at a time and its seeds come in order, so stopping early still
+leaves usable results.
+
+| Resource | Needed |
+|---|---|
+| GPU memory | ~30 GB at the peak (part 2: 3 trainings at once, ~8 GB each; part 3: one at a time, ~27 GB). The script picks this from the free memory by itself. |
+| Disk | ~15 GB free (Python packages ~8 GB, models and data ~1.5 GB, results < 1 GB) |
+| RAM | ~32 GB (3 processes at once in part 2) |
 
 ## Rules
 
@@ -37,7 +43,7 @@ python3.12 -m venv .venv
 ```
 
 Install `torch==2.15.0` and `torchvision==0.29.2` into `.venv` with the command for your CUDA version from
-https://pytorch.org. The RTX PRO 6000 (Blackwell) needs a CUDA 12.8 or newer build. Then:
+https://pytorch.org (a CUDA 12 or 13 build). Then:
 
 ```bash
 .venv/bin/pip install -r requirements.txt
@@ -114,7 +120,9 @@ look strange: noise, repeated images, or images that look nothing like airplanes
 |---|---|
 | `no CUDA GPU found` | Torch does not see the GPU. Reinstall it with a CUDA 12.8+ build (see Setup). |
 | `wrong checksum` | Google Drive refused the download. Open the link from the error message in a browser, save the file under the path it gives, and run the script again. |
-| Out of memory, or less than 64 GB free | Close other GPU jobs. Then put `SLOTS=1 REFL_SLOTS=1` in front of the command (one training at a time: ~30 GB, but part 3 takes about twice as long), run it again, and say so in the report. |
+| Out of memory | Close other GPU jobs, then run the same command again. Still failing: put `SLOTS=1` in front of the command (one training at a time; part 2 then takes about twice as long), and say so in the report. |
+| `WARNING: less than 30 GB free` | Someone else is using the GPU. Wait until it is free, or run only parts 1 and 2 and say so. |
+| Short on time | Run the parts separately (see "Run"). Part 3 can be stopped any time with Ctrl-C. Then run `.venv/bin/python experiments/train_lora.py table --out results_ctm/baselines_extra/refl` to make its table from the finished runs, send what you have, and say so. |
 | `weights are not finite` | Do not retry that run. Let the others finish, and report it with its log. |
 | Any other `FAILED` | Run the same command once more (finished work is skipped). If it fails again, report the log from `results_ctm/baselines_extra/logs/`. |
 | Another GPU should be used | Put `GPU=1` (its number) in front of the command. |

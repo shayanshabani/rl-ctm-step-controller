@@ -214,9 +214,9 @@ Use the same settings for all configurations, and choose them before starting `m
   comparison). If that fails too, report it as a negative result.
 * **If it is too slow:** go to 2 seeds (`SEEDS="0 1"`) before dropping any of the configurations.
 
-## Step 3b — Extra baselines (second server, RTX PRO 6000; code ready)
+## Step 3b — Extra baselines (second server, one L40S; code ready)
 
-Run by a friend with `RUN_BASELINES_EXTRA.md`: `bash experiments/run_baselines_extra.sh all`, about 3 h (estimate).
+Run by a friend with `RUN_BASELINES_EXTRA.md`: `bash experiments/run_baselines_extra.sh all`, about 4–4.5 h on an L40S (estimate).
 Results go to `results_ctm/baselines_extra/`, separate from the main run.
 
 | Part | Baseline | Why |

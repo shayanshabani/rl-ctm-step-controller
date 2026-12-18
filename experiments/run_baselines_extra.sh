@@ -5,15 +5,20 @@
 #   bash experiments/run_baselines_extra.sh references   # part 1: best-of-N and the conditional ceiling (no training)
 #   bash experiments/run_baselines_extra.sh coca         # part 2: CoCA advantages (authors' formula), 3 seeds
 #   bash experiments/run_baselines_extra.sh refl         # part 3: reward-gradient fine-tuning, 2 learning rates x 3 seeds
-# SLOTS=3 (default): training runs at the same time on the GPU in part 2; part 3 needs more memory per run and uses
-# REFL_SLOTS=2 (default). Out of memory: SLOTS=1 REFL_SLOTS=1. GPU=0 (default): which GPU.
+# SLOTS: training runs at the same time on the GPU in part 2 (~8 GB each); REFL_SLOTS: the same in part 3 (~27 GB
+# each). By default both follow the free GPU memory: 48 GB (L40S) gives SLOTS=3 REFL_SLOTS=1, 96 GB gives 3 and 2.
+# Out of memory: SLOTS=1 REFL_SLOTS=1. GPU=0 (default): which GPU.
 cd "$(dirname "$0")/.." || exit 1
 PY="${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python)}"
 PART="${1:-}"
 case "$PART" in all|references|coca|refl) ;; *) echo "usage: bash $0 all|references|coca|refl"; exit 2 ;; esac
-SLOTS="${SLOTS:-3}" REFL_SLOTS="${REFL_SLOTS:-2}"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES="${GPU:-0}"
 "$PY" -c "import torch, sys; sys.exit(0 if torch.cuda.is_available() else 'no CUDA GPU found')" || exit 1
+FREE_GB=$("$PY" -c "import torch; print(int(torch.cuda.mem_get_info()[0] / 2**30))")
+SLOTS="${SLOTS:-$([ "$FREE_GB" -ge 30 ] && echo 3 || echo 1)}"
+REFL_SLOTS="${REFL_SLOTS:-$([ "$FREE_GB" -ge 64 ] && echo 2 || echo 1)}"
+echo "free GPU memory: $FREE_GB GB, so $SLOTS training runs at once in part 2 and $REFL_SLOTS in part 3"
+[ "$FREE_GB" -ge 30 ] || echo "WARNING: less than 30 GB free; part 3 needs ~27 GB per run and may run out of memory"
 "$PY" experiments/download_ctm.py || exit 1
 "$PY" -c "import torchvision; torchvision.datasets.CIFAR10('data', train=True, download=True)" || exit 1
 OUT=results_ctm/baselines_extra
