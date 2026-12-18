@@ -23,7 +23,7 @@ import torch.nn.functional as F
 from common import DEVICE, EvalClassifier, RewardClassifier, set_seed
 from ctm_backend import load_ctm
 from ctm_lora import adapter, add_lora, load_lora, lora_state
-from train_lora import SEL, Env, evaluate
+from train_lora import SEL, Env, evaluate, snapshot
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -61,7 +61,7 @@ def train(a):
     cfg = vars(a)
     if (out / "config.json").exists():
         old = json.load(open(out / "config.json"))
-        diff = [k for k in cfg if k not in ("mode", "out", "epochs", "save_every") and old.get(k) != cfg[k]]
+        diff = [k for k in cfg if k not in ("mode", "out", "epochs", "save_every", "snap_every") and old.get(k) != cfg[k]]
         if diff:
             raise SystemExit(f"{out} holds a run with other settings ({', '.join(diff)}). Use another --name.")
     json.dump(cfg, open(out / "config.json", "w"), indent=2)
@@ -119,6 +119,8 @@ def train(a):
         if ep % a.eval_every == 0 or ep == a.epochs:
             row.update(monitor(ep))
         log.append(row)
+        if a.snap_every and ep % a.snap_every == 0:
+            snapshot(net, out, ep, env.calls, secs)
         if ep % a.save_every == 0 or ep == a.epochs:
             save(ep)
 
@@ -152,6 +154,7 @@ def parser():
     ap.add_argument("--eval_n", type=int, default=500)
     ap.add_argument("--final_n", type=int, default=5000)
     ap.add_argument("--save_every", type=int, default=5)
+    ap.add_argument("--snap_every", type=int, default=0, help="keep the adapter every N epochs in snaps/ (0: never)")
     return ap
 
 

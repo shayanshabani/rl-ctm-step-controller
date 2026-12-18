@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+refl_lr3e-5_s0 epoch 0: reward 0.452, held-out 0.454
+/data2/maryam/deep_generative/course_project/experiments/train_refl.py:113: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  rew.append(float(q.mean())); kls.append(float(kl))
+refl_lr3e-5_s0 epoch 10: reward 0.462, held-out 0.464
+refl_lr3e-5_s0 epoch 20: reward 0.484, held-out 0.474
+refl_lr3e-5_s0 epoch 30: reward 0.518, held-out 0.516
+refl_lr3e-5_s0 epoch 40: reward 0.571, held-out 0.568
+refl_lr3e-5_s0 epoch 50: reward 0.649, held-out 0.632
+refl_lr3e-5_s0 epoch 60: reward 0.744, held-out 0.720
+refl_lr3e-5_s0 epoch 70: reward 0.833, held-out 0.796
+refl_lr3e-5_s0 epoch 80: reward 0.911, held-out 0.862
+refl_lr3e-5_s0 epoch 90: reward 0.952, held-out 0.916
+refl_lr3e-5_s0 epoch 100: reward 0.963, held-out 0.932
+refl_lr3e-5_s0 epoch 110: reward 0.974, held-out 0.948
+refl_lr3e-5_s0 epoch 120: reward 0.981, held-out 0.954
+refl_lr3e-5_s0 epoch 130: reward 0.984, held-out 0.968
+refl_lr3e-5_s0 epoch 140: reward 0.987, held-out 0.974
+refl_lr3e-5_s0 epoch 150: reward 0.989, held-out 0.982
+refl_lr3e-5_s0 FINAL {"p_reward": 0.9876, "acc_eval": 0.979, "share_airplane": 0.0328, "share_automobile": 0.0148, "share_bird": 0.1542, "share_cat": 0.05, "share_frog": 0.7272, "n": 5000, "fid": 136.5689, "precision": 0.3762, "recall": 0.1388, "train_calls": 300000, "train_secs": 1033.7059}

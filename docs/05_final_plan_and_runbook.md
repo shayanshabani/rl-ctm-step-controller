@@ -4,16 +4,18 @@
 
 This file says what each of us runs, in order. Update the status table when something finishes.
 
-**Running the GPU experiments? Steps 1, 2 and the step 3 pilot are done. Now follow `RUN_STEP_3_MAIN.md` in the root
-folder, and stop after it.**
+**Running the GPU experiments? Steps 1, 2, 3 and 3b are done. The last run is step 3c on the L40S: follow
+`RUN_FRONTIER.md` in the root folder, and stop after it.**
 
 | # | Step | GPU time (2 × 2080 Ti, estimate) | Target date | Status |
 |---|---|---|---|---|
 | 1 | CTM baselines at 1, 2, 4, 8 calls | 52 min (measured) | 18 Dec | **done 17 Dec** |
 | 2 | RQ1 on CTM: is its x̂₀ informative early? | 9 min (measured, one GPU) | 18 Dec | **done 17 Dec** |
-| 3 | LoRA fine-tuning of the CTM: dense vs terminal reward, with and without a proximity term, 3 seeds | pilots 35 min each (measured) + ~7 h main | 18–21 Dec | **pilot done 18 Dec; main ready to run** |
-| 4 | Small step-size controller check on CTM | ~1–3 h | 20–21 Dec | code not written yet |
-| 5 | Final evaluation of every model we report | ~2 h | 23 Dec | code not written yet |
+| 3 | LoRA fine-tuning of the CTM: dense vs terminal reward, with and without a proximity term, 3 seeds | pilots 35 min each + 6.6 h main (measured) | 18–21 Dec | **done 18 Dec** |
+| 3b | Extra baselines: best-of-N, ceiling, CoCA, ReFL (one L40S) | ~4 h | 18–19 Dec | **done 18 Dec** |
+| 3c | Reward against FID along training, all methods, 1 seed (one L40S) | ~4 h (estimate) | 19–20 Dec | **code ready** |
+| 4 | Small step-size controller check on CTM | ~1–3 h | – | **dropped** (no room, see "What changed") |
+| 5 | Final evaluation of every model we report | – | – | **covered by 3, 3b and 3c** (FID-5k, precision, recall, held-out ViT for every model) |
 | 6 | Fix the 8-call baseline on the 37-level EDM grid | ~0.5 h | any free GPU | code not written yet |
 | 7 | Report | none | starts now, done 24 Dec | not started |
 
@@ -157,7 +159,7 @@ Unconditional CTM, γ = 0.5, 40 epochs, 1 seed. Reward = P(any of the 5 classes)
 
 **Decision: main run with LR 3e-4, 150 epochs, proximity weight 0.01, all 5 configurations, 3 seeds.**
 
-## Step 3 — LoRA fine-tuning (main contribution; main run ready)
+## Step 3 — LoRA fine-tuning (main contribution; done)
 
 **Goal:** does rewarding every jump (dense) train a CTM better or more stably than rewarding only the final image
 (terminal), does that depend on how reliable the intermediate estimate is, and does a proximity term prevent reward hacking?
@@ -214,7 +216,7 @@ Use the same settings for all configurations, and choose them before starting `m
   comparison). If that fails too, report it as a negative result.
 * **If it is too slow:** go to 2 seeds (`SEEDS="0 1"`) before dropping any of the configurations.
 
-## Step 3b — Extra baselines (second server, one L40S; code ready)
+## Step 3b — Extra baselines (second server, one L40S; done)
 
 Run by a friend with `RUN_BASELINES_EXTRA.md`: `bash experiments/run_baselines_extra.sh all`, about 4–4.5 h on an L40S (estimate).
 Results go to `results_ctm/baselines_extra/`, separate from the main run.
@@ -234,6 +236,60 @@ Our existing runs already stand for published methods: `terminal` = DDPO / RLCM,
 models already exist (SDPO, arXiv 2411.11727). Our contribution is the controlled answer to *when* they help: the
 reliability of the intermediate estimate (step 2 + `dense_blurry`), with a reward design that keeps the optimal policy
 of the terminal reward. Name SDPO, CoCA and TempFlow-GRPO in the related work.
+
+## Results of the step 3 main run and the extra baselines (18 December)
+
+Folders: `step-3-main-results/` (2 × 2080 Ti, 6.6 h, no failures) and `step-baselines-extra-results/` (L40S). One table
+with everything: `python experiments/report_tables.py` → `report_figures/comparison.md`, `speed.md` and two figures.
+Unconditional CTM, 4 jumps, γ = 0.5, 150 epochs; 5000 images per number.
+
+| Method | Seeds | Reward | FID-5k | Recall | Class balance | Drift | Calls to reach reward 0.7 (k) |
+|---|---|---|---|---|---|---|---|
+| original CTM | 1 | 0.467 | 23.7 | 0.632 | 1.00 | – | – |
+| terminal (≈ DDPO / RLCM) | 3 | 0.755 ± 0.025 | 18.5 ± 4.3 | 0.637 | 0.95 | 13.4 | 594 |
+| terminal_prox (≈ DPOK) | 3 | 0.687 ± 0.024 | 15.4 ± 1.7 | 0.647 | 0.98 | 4.5 | 845 (2 of 3 seeds) |
+| **dense** | 3 | **0.888 ± 0.007** | 33.9 ± 3.0 | 0.644 | 0.91 | 38.8 | **458** |
+| **dense_prox** | 3 | 0.850 ± 0.009 | 25.5 ± 2.9 | 0.638 | 0.93 | 6.6 | 605 |
+| dense_blurry | 3 | 0.791 ± 0.032 | 20.9 ± 5.7 | 0.651 | 0.95 | 15.7 | 721 |
+| CoCA | 3 | 0.974 ± 0.004 | 73.0 ± 4.6 | 0.520 | 0.72 | 101 | 269 |
+| ReFL, lr 3e-5 | 3 | 0.987 | 133.1 ± 5.4 | 0.115 | 0.54 | 2425 | 113 |
+| ReFL, lr 1e-4 | 3 | 0.999 | 239.5 ± 14.2 | 0.017 | 0.15 (95 % frogs) | 2766 | 35 |
+| best of 4, 1 jump (no training; 4 calls + 4 reward calls per image) | – | 0.908 | **9.4** | 0.623 | 0.97 | – | – |
+| conditional CTM (ceiling), 4 jumps | – | 0.922 | 7.3 | 0.658 | 1.00 | – | – |
+
+Class balance: normalised entropy of the ViT judge's class shares among the 5 targets (1 = equal). Drift: KL of the
+tuned jumps to the original CTM.
+
+* **RQ2, speed: yes.** Dense reaches every reward level with fewer training network calls than terminal, counting its
+  extra estimate calls (0.7: 458k against 594k; 40 % fewer epochs), and is the only configuration above 0.85. With the
+  proximity term, dense reaches 0.7 at the same cost as terminal without it (605k against 594k) and ends higher
+  (0.85 against 0.755), at half its drift.
+* **RQ1 carries over to training.** `dense_blurry` (the same reward with the estimate that is at chance level early on)
+  needs about as many epochs as terminal and more calls (0.7 at 721k). A dense reward helps only with a reliable estimate.
+* **Quality: not settled by these numbers.** FID rises with reward across all PPO runs, seed by seed, roughly on one
+  curve: terminal_s0 (0.78) has FID 23.5, dense_blurry_s0 (0.82) 27.0. Dense may simply be further along the same
+  trade-off. Step 3c measures FID at equal reward to settle this. Most of the FID loss is a shift between classes
+  (airplane, frog and bird gain; automobile and cat do not), plus a stylised look in the dense samples.
+* **CoCA and ReFL learn fastest but over-optimise** within 150 epochs: reward above the conditional ceiling (0.92),
+  FID 73–240, recall down, classes collapse. **The held-out ViT does not catch this** (0.98–0.995): it is fooled as
+  well, so report FID, recall and class balance next to it. Their end points are not a fair comparison; step 3c is.
+* **Best-of-4 beats every fine-tuned model in quality at the same reward** (0.91, FID 9.4), but it needs the reward
+  model and 4 samples for every image at sampling time; fine-tuning moves that cost into training. Say this plainly
+  in the report.
+* CoCA and ReFL ran on another GPU, where the fixed evaluation noise gave 0.45 at epoch 0 instead of 0.49 (the final
+  5000-image numbers agree: 0.473 against 0.467). Compare training curves across the two machines only well above 0.5.
+
+## Step 3c — Reward against quality along training (L40S; code ready)
+
+Run by the same friend with `RUN_FRONTIER.md`: `bash experiments/run_frontier.sh all`, ~4 h. All 8 methods train again
+(seed 0, same settings) and keep their adapter every 15 epochs (ReFL: every 10, at lr 3e-5 and 1e-5).
+`experiments/eval_frontier.py` evaluates every snapshot like a final model (5000 images, reward, FID, precision,
+recall, class shares) and writes `results_ctm/frontier/frontier.md`: FID, recall and training calls where each run
+first reaches a reward of 0.6 … 0.85; and `frontier.png`: FID and recall against reward for every run, with best-of-N
+and the ceiling. All methods then run on one machine. `SEEDS=1` adds a second seed if there is time.
+
+The report's main figure: **FID against reward**. Dense wins if its curve lies at or below terminal's while it gets
+there with fewer calls; it loses if it is only faster along a worse curve.
 
 ## Step 4 — Small controller check on CTM
 
@@ -284,6 +340,11 @@ Always show recall next to precision; the midterm deck left it out.
 8. **A fifth configuration, `dense_blurry`**, was added after step 2. It links RQ1 (is the estimate reliable?) to training.
 9. **After the pilot:** LR 3e-4 by default; every run logs its drift from the original CTM; `curves.png` shows reward
    against network calls, so dense and terminal can be compared at the same cost.
+10. **After the main run (18 December): comparison at equal reward (step 3c).** Final numbers mix speed with quality: the
+   faster methods also drift further in 150 epochs. Step 3c replaces the planned final evaluation (step 5): every model
+   gets FID-5k, precision, recall and the held-out ViT, with no separate FID-50k run.
+11. **Step 4 (controller on CTM) is dropped.** Step 1 showed that more calls barely change CTM's FID, and the GPU time
+   goes to step 3c.
 
 ## Files added so far
 
@@ -301,4 +362,7 @@ Always show recall next to precision; the midterm deck left it out.
 | `experiments/train_refl.py` | Step 3b: reward-gradient baseline (same outputs as `train_lora.py`) |
 | `experiments/reference_baselines.py` | Step 3b: best-of-N and the conditional ceiling |
 | `experiments/run_baselines_extra.sh` | Step 3b: runs all extra baselines |
+| `experiments/eval_frontier.py` | Step 3c: evaluates adapter snapshots; table and figure of FID against reward |
+| `experiments/run_frontier.sh` | Step 3c: trains all methods with snapshots and evaluates them |
+| `experiments/report_tables.py` | Report: one table and figures from the step 3 and 3b folders (CPU) |
 | `third_party/ctm/` | The authors' network code and licence |

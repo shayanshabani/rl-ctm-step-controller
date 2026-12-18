@@ -251,7 +251,13 @@ def evaluate(env, Q, E, n, batch, seed):
     return d, torch.cat(imgs)
 
 
-RUNTIME_ONLY = {"mode", "out", "epochs", "roll_batch", "micro", "save_every"}  # may change when a run is resumed
+def snapshot(net, out, epoch, calls, secs):
+    """The adapter after this epoch, for experiments/eval_frontier.py (reward and FID along training)."""
+    (out / "snaps").mkdir(exist_ok=True)
+    torch.save({"lora": lora_state(net), "epoch": epoch, "calls": calls, "secs": secs}, out / "snaps" / f"e{epoch:03d}.pt")
+
+
+RUNTIME_ONLY = {"mode", "out", "epochs", "roll_batch", "micro", "save_every", "snap_every"}  # may change when a run is resumed
 
 
 def train(a):
@@ -327,6 +333,8 @@ def train(a):
         if ep % a.eval_every == 0 or ep == a.epochs:
             row.update(monitor(ep))
         log.append(row)
+        if a.snap_every and ep % a.snap_every == 0:
+            snapshot(net, out, ep, env.calls, secs)
         if ep % a.save_every == 0 or ep == a.epochs:
             save(ep)
 
@@ -422,6 +430,7 @@ def parser():
     ap.add_argument("--eval_n", type=int, default=500)
     ap.add_argument("--final_n", type=int, default=5000)
     ap.add_argument("--save_every", type=int, default=5)
+    ap.add_argument("--snap_every", type=int, default=0, help="keep the adapter every N epochs in snaps/ (0: never)")
     return ap
 
 

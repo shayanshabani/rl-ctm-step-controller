@@ -1,0 +1,19 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+coca_s1: 2.09 M trainable parameters
+coca_s1 epoch 0: reward 0.452, held-out 0.454
+coca_s1 epoch 10: reward 0.467, held-out 0.472
+coca_s1 epoch 20: reward 0.495, held-out 0.522
+coca_s1 epoch 30: reward 0.567, held-out 0.582
+coca_s1 epoch 40: reward 0.646, held-out 0.660
+coca_s1 epoch 50: reward 0.743, held-out 0.740
+coca_s1 epoch 60: reward 0.811, held-out 0.828
+coca_s1 epoch 70: reward 0.858, held-out 0.876
+coca_s1 epoch 80: reward 0.897, held-out 0.916
+coca_s1 epoch 90: reward 0.927, held-out 0.944
+coca_s1 epoch 100: reward 0.944, held-out 0.958
+coca_s1 epoch 110: reward 0.955, held-out 0.968
+coca_s1 epoch 120: reward 0.963, held-out 0.974
+coca_s1 epoch 130: reward 0.967, held-out 0.974
+coca_s1 epoch 140: reward 0.969, held-out 0.972
+coca_s1 epoch 150: reward 0.971, held-out 0.982
+coca_s1 FINAL {"p_reward": 0.9784, "acc_eval": 0.9818, "share_airplane": 0.3066, "share_automobile": 0.0396, "share_bird": 0.135, "share_cat": 0.0158, "share_frog": 0.4848, "n": 5000, "fid": 68.0069, "precision": 0.6832, "recall": 0.4841, "train_calls": 821250, "train_secs": 3022.9145}
