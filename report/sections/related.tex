@@ -1,0 +1,29 @@
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Few-step generators.} Score-based diffusion models \cite{song2021sde} and EDM \cite{karras2022edm} need tens
+of network calls per image. Consistency models \cite{song2023cm} learn to map any noisy state directly to the clean
+image. CTM \cite{kim2024ctm} generalizes this: it learns jumps between any two noise levels, so it supports both
+one-step and multi-step sampling. Other recent work improves the training of such models \cite{hu2026cmt}, makes
+their trajectories straighter \cite{wu2025scot}, or removes redundant steps \cite{joshi2026geosprint}. These methods
+make sampling more efficient, but they do not use a reward to say how much each step helps.
+
+\textbf{RL and reward fine-tuning.} DDPO \cite{black2024ddpo} treats each denoising step as an action of a policy and
+trains it with policy gradients on a final-image reward. DPOK \cite{fan2023dpok} adds a KL term that keeps the model
+close to the pre-trained one. RLCM \cite{oertell2024rlcm} applies the same idea to consistency models. When the reward
+is differentiable, it can also be optimized directly by backpropagating through the sampler, as in ReFL
+\cite{xu2023imagereward} and DRaFT \cite{clark2024draft}. A recent study on few-step models \cite{fewsteprl2026} found
+that such reward-gradient methods work best when the reward is differentiable. We include them as a baseline.
+
+\textbf{Step-level rewards.} Several recent works give each denoising step its own signal. CoCA
+\cite{liao2025coca} splits the final reward between steps, based on how much each step moves the predicted clean
+image towards the final image. VARD \cite{dai2025vard} learns a value function that predicts the reward from
+intermediate states. DenseGRPO \cite{deng2026densegrpo} and TempFlow-GRPO \cite{he2026tempflow} give step-wise rewards
+for flow-matching models. Closest to our work, SDPO \cite{zhang2024sdpo} also scores the predicted clean image at
+intermediate steps of few-step diffusion models.
+
+\textbf{Our position.} Dense rewards from a predicted clean image are therefore not new by themselves. What we add is
+a controlled test of \emph{when} they help. We measure how reliable the intermediate prediction is before any
+training, and we compare a reliable and an unreliable prediction under the same reward formula. We also use a reward
+that keeps the optimal policy of the final-image reward, we count every network call, and we compare the methods at
+equal reward instead of only at the end of training.

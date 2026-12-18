@@ -1,0 +1,14 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We studied dense, step-level rewards for RL fine-tuning of consistency trajectory models. The reward of a step is
+the change in the score of CTM's clean-image prediction, which keeps the optimal policy of the final-image reward.
+CTM's prediction is reliable already at pure noise, and with it the dense reward reaches the same reward with 23\%
+fewer network calls than the final-image reward. With an unreliable estimate, the gain disappears.
+\todo{3c: one clause on image quality at equal reward.} We also showed that faster methods over-optimize, and that
+a held-out classifier alone does not detect it. In future work, we would like to use a stronger reward model, and to
+learn the step sizes and the jumps of the CTM together.
+
+\section*{Code}
+Our PyTorch code, including the CTM wrapper, the training scripts and all evaluation scripts, is available at
+\todo{repository link}.

@@ -1,0 +1,18 @@
+\begin{abstract}
+Few-step generators such as consistency trajectory models (CTMs) can produce an image with one to four network calls.
+However, they are trained to copy a diffusion teacher, not to maximize a quality score. Reinforcement learning (RL)
+can fine-tune them for any reward, but a reward that is given only for the final image does not say which step
+helped. In this project, we study dense, step-level rewards for CTM fine-tuning. The reward of a step is the change in
+the score of the clean image that CTM predicts from the current state. This reward keeps the optimal policy of the
+final-image reward. We first show that CTM's prediction is reliable even at pure noise: on CIFAR-10 it already has the
+final class for 72\% of images, while the usual denoiser estimate is at chance level (10\%). We then fine-tune an
+unconditional CTM with LoRA and PPO so that it draws only five target classes. With the dense reward, the model reaches
+the same reward with about 23\% fewer network calls and 40\% fewer epochs than with the final-image reward. When the
+reliable prediction is replaced by the denoiser estimate, this gain disappears. \todo{3c: one sentence on image quality
+at equal reward.} We also compare with CoCA, reward-gradient fine-tuning and best-of-$N$ sampling, and we show that a
+held-out classifier alone does not detect reward hacking.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Consistency trajectory models, reinforcement learning, reward fine-tuning, dense rewards, diffusion models.
+\end{IEEEkeywords}

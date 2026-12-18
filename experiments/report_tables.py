@@ -9,6 +9,8 @@ Outputs in --out:
   comparison.md       every method at the end of training and every reference point, one table
   speed.md            training network calls and epochs until the fixed-noise reward first reaches a level
   reward_vs_calls.png reward during training against training network calls (mean over seeds)
+  reward_vs_calls_main.png  the same, main run only, mean ± std over seeds, one paper column wide
+  samples_grid.png    4 rows of samples each: original CTM, terminal, dense, ReFL (lr 1e-4)
   reward_vs_fid.png   end of training: FID and recall against reward, with best-of-N and the conditional ceiling
 """
 import argparse
@@ -128,6 +130,31 @@ def main(a):
     ax.set_xlabel("training network calls (thousands)"); ax.set_ylabel("reward (fixed noise, 500 images)")
     ax.grid(alpha=0.3); ax.legend(fontsize=7)
     fig.tight_layout(); fig.savefig(out / "reward_vs_calls.png", dpi=160)
+
+    # the same from the main run only (one machine), mean ± std over seeds, in the size of one paper column
+    main_runs = [n for n in order if n != "base" and n in set(r["run"] for r in runs(a.main))]
+    fig, ax = plt.subplots(figsize=(3.5, 2.6))
+    for i, name in enumerate(main_runs):
+        L = pd.concat(list(df[df["run"] == name]["log"])).dropna(subset=["eval_p_reward"])
+        g = L.groupby("epoch")
+        m, s, c = g["eval_p_reward"].mean(), g["eval_p_reward"].std(), g["calls"].mean() / 1e3
+        ax.plot(c, m, "-", color=f"C{i}", lw=1.2, label=LABEL.get(name, name).replace("PPO, ", ""))
+        ax.fill_between(c, m - s, m + s, color=f"C{i}", alpha=0.15, lw=0)
+    ax.set_xlabel("training network calls (thousands)", fontsize=8); ax.set_ylabel("reward", fontsize=8)
+    ax.tick_params(labelsize=7); ax.grid(alpha=0.3); ax.legend(fontsize=6, loc="upper left")
+    fig.tight_layout(); fig.savefig(out / "reward_vs_calls_main.png", dpi=300)
+
+    # sample grids: the first 4 rows of samples.png of seed 0 (10 per row, 32 px + 2 px padding)
+    from PIL import Image
+    picks = [("original CTM", Path(a.main) / "base_s0"), ("terminal", Path(a.main) / "terminal_s0"),
+             ("dense", Path(a.main) / "dense_s0"), ("ReFL, lr 1e-4", extra / "refl" / "refl_lr1e-4_s0")]
+    picks = [(t, d / "samples.png") for t, d in picks if (d / "samples.png").exists()]
+    if picks:
+        fig, axes = plt.subplots(1, len(picks), figsize=(7.2, 1.45))
+        for ax, (t, f) in zip(axes, picks):
+            im = Image.open(f)
+            ax.imshow(im.crop((0, 0, im.width, 2 + 4 * 34))); ax.set_title(t, fontsize=8); ax.axis("off")
+        fig.tight_layout(pad=0.3); fig.savefig(out / "samples_grid.png", dpi=300)
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     for i, name in enumerate(order):

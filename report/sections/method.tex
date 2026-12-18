@@ -1,0 +1,67 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Sampling as a decision process}
+We sample with $K=4$ jumps and $\gamma=0.5$ (this choice is explained in Section~\ref{sec:res-reliability}). The
+first $K-1=3$ jumps are random, so each of them is a Gaussian policy:
+\begin{equation}
+  \pi_\theta(x_{k+1} \mid x_k) = \mathcal{N}\!\left(G_\theta(x_k, t_k, s_k),\; \sigma_k^2 I\right),
+  \quad \sigma_k^2 = t_{k+1}^2 - s_k^2 .
+\end{equation}
+The state is the noisy image $x_k$, and the action is the next noisy image $x_{k+1}$. (Note that $x_0$ is the
+starting noise, while $\xhat$ always means a prediction of the clean image.) The last jump goes to the clean
+image and has no noise, so it has no log-probability and cannot be trained with policy gradients. It always uses the
+original CTM, and so does the clean-image prediction $\xhat$ that we use for the rewards.
+
+\subsection{Rewards}
+Let $Q(x)$ be a reward model that scores an image. In our task, $Q$ is the probability that a classifier assigns to
+the five target classes (Section~\ref{sec:setup}). We define the \emph{potential} of a state as the score of its
+clean-image prediction, $\Phi_k = Q(\xhat(x_k))$. Since the last jump returns $\xhat(x_{K-1})$, the potential of the
+last random state is the score of the final image: $\Phi_{K-1} = Q(\text{final image})$.
+
+\textbf{Terminal reward.} Only the last random jump gets a reward: $r_{K-2} = Q(\text{final image})$, and all other
+rewards are zero. This is the usual setting of DDPO and RLCM \cite{black2024ddpo,oertell2024rlcm}.
+
+\textbf{Dense reward.} Each jump gets the change in the potential:
+\begin{equation}
+  r_k = \Phi_{k+1} - \Phi_k , \qquad k = 0, \dots, K-2 .
+  \label{eq:dense}
+\end{equation}
+This is Eq.~(1) of our proposal without the cost term. The cost term $\eta \cdot \mathrm{Cost}(t_k, t_{k+1})$ is the
+same for every path here, because the schedule is fixed, so it does not change the learning problem. (It matters for
+the step-size controller in Section~\ref{sec:controller}.)
+
+\textbf{Same optimal policy.} The dense rewards of a path add up to
+$\sum_k r_k = \Phi_{K-1} - \Phi_0 = Q(\text{final image}) - \Phi_0$. The first term is the terminal reward. The second
+term depends only on the starting noise $x_0$, which no action can change, and $Q$ and $\xhat$ are fixed during
+training. So for every policy, the expected return under the dense reward equals the expected terminal return minus a
+constant. Both rewards therefore have the same optimal policy. This is potential-based reward shaping
+\cite{ng1999shaping}. The dense reward does not change \emph{what} the model should learn; it only changes how the
+credit is spread over the steps.
+
+\textbf{Dense reward with the blurry estimate (control).} To test whether the reliability of the prediction matters,
+we use the same formula, but compute $\Phi_k$ for $k < K-1$ from the denoiser estimate $g(x_k, t_k, t_k)$. The last
+potential is still the score of the final image, so this reward also keeps the optimal policy. The only difference is
+how informative the intermediate scores are. We call this setting \emph{dense\_blurry}.
+
+\subsection{Training}
+We train with PPO \cite{schulman2017ppo} with clipping ($\epsilon=0.2$) and generalized advantage estimation (GAE)
+\cite{schulman2016gae} with $\lambda=0.95$. We do not train a critic. Instead, the value of step $k$ is the batch mean
+of the reward-to-go at that step. Advantages are divided by their standard deviation. Each epoch collects 500 paths and
+runs 2 PPO passes over them in minibatches of 125. An epoch stops early if the KL divergence to the policy that
+collected the data goes above 0.5.
+
+We fine-tune with LoRA \cite{hu2022lora} of rank 8 on all convolutions, attention layers and both time embeddings
+of the U-Net, which gives 2.09\,M trainable parameters. The adapters are
+switched on only for the three random jumps.
+
+\textbf{Proximity term.} In some runs, we add $c \cdot \mathrm{KL}(\pi_\theta \,\|\, \pi_0)$ to the loss, where
+$\pi_0$ is the same jump of the original CTM and $c = 0.01$. Since both policies are Gaussians with the same variance,
+this KL is $\|G_\theta - G_0\|^2 / (2\sigma_k^2)$. This is similar to the KL term of DPOK \cite{fan2023dpok}. We also
+log this KL in every run as a measure of \emph{drift} from the original model.
+
+\subsection{Cost accounting}
+The dense reward is not free. A rollout with the terminal reward needs $K=4$ network calls per path. With the dense
+reward, we also need the clean-image prediction at the three random states, so a rollout needs $2K-1=7$ calls. The
+PPO updates also need network calls, and the proximity term needs the means of the original CTM. We count every
+forward call of the CTM during training and compare methods by \emph{training network calls}, not only by epochs.

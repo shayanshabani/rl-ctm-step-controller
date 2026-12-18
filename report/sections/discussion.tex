@@ -1,0 +1,26 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\textbf{When do dense rewards help?} Our results point to a simple rule: a dense reward helps only if the
+intermediate prediction already says something about the final image. CTM's jump prediction does, and the dense
+reward trains clearly faster with it. The denoiser estimate does not, and the same reward formula then gives no gain
+over the terminal reward. The good news is that this can be checked \emph{before} training, with the cheap test of
+Section~\ref{sec:res-reliability}: sample some paths and measure how often the early prediction has the final class.
+
+\textbf{Faster is not the same as better.} The dense reward reaches high rewards sooner, but it also drifts further
+from the original model in the same number of epochs, and FID gets worse at high rewards for every method. Methods
+must therefore be compared at equal reward, not only at the end of training. \todo{3c: one or two sentences on the
+result at equal reward.} We also found that best-of-$N$ sampling gives a better trade-off than any fine-tuned model,
+at the price of the reward model and $N$ samples per image at generation time.
+
+\textbf{Limitations.} We used one dataset (CIFAR-10 at $32 \times 32$) and one simple reward (a classifier). The FID
+values come from 5{,}000 images and five classes, so they are noisier than the usual FID-50k. The comparison at equal
+reward \todo{3c: uses one seed per method}. We did not tune the hyperparameters of CoCA and ReFL beyond two learning
+rates for ReFL; with early stopping or a KL term, they would likely do better than at the end of training. Finally,
+our reward model is easy to fool, as the ReFL results show; a stronger reward model would make reward hacking harder.
+
+\textbf{Changes from the proposal.} We planned to start with CIFAR-10 and, if feasible, extend to ImageNet
+$64 \times 64$. With our GPUs this was not feasible in the time we had, so all experiments use CIFAR-10. The second
+question of the proposal, choosing the step sizes, was studied on EDM and not on CTM, for the reason given in
+Section~\ref{sec:controller}. Finally, the cost term of the proposed reward is constant in our fine-tuning setup,
+because the schedule is fixed, so it does not appear in the fine-tuning experiments.

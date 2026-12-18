@@ -1,0 +1,50 @@
+\section{Earlier Stage: A Step-Size Controller on EDM}
+\label{sec:controller}
+
+The second question of our proposal was whether feedback during sampling can help to choose the step sizes. We
+studied this for the midterm on the pre-trained class-conditional EDM \cite{karras2022edm}, the teacher of CTM, and
+summarize it here.
+
+\textbf{Setup.} Sampling uses 10 noise levels from $\sigma = 80$ to $0.002$, plus the clean end. A small policy
+network reads features of the current state, the noise level and the target class. It decides how many levels to
+skip in the next step (and optionally $\gamma$). The reward is the probability of the target class minus $\eta$ per
+network call, either at the end (terminal) or as in Eq.~(\ref{eq:dense}) (dense). We trained it with PPO and GAE,
+512 paths per epoch, 150 epochs, three seeds. As baselines, we evaluated all 226 fixed schedules that the controller
+can produce.
+
+\textbf{Results.} The schedule matters a lot: with three network calls, the held-out accuracy of the fixed schedules
+ranges from 21\% to 87\%. The learned controller \emph{ties} with the best fixed schedule at the same number of calls
+(Table~\ref{tab:controller}). Over all 24 runs, it has a higher held-out accuracy than the best fixed schedules in 16
+cases (median $+0.4$ points) and a lower FID in 9 cases. Its value is that it finds a good schedule from the reward
+alone, without testing every schedule with the judge, and that $\eta$ moves it smoothly along the trade-off between
+quality and calls. The dense reward did not help here: it gave the same results as the terminal reward for small
+$\eta$, and less stable runs for large $\eta$. This agrees with
+Section~\ref{sec:res-reliability}: EDM's denoiser estimate, which this dense reward used, is not informative at high
+noise.
+
+\textbf{Why we did not repeat it on CTM.} With CTM, more network calls barely change the image quality
+(Section~\ref{sec:res-repro}), so there is little to gain from choosing the steps. We therefore spent our compute
+on fine-tuning the CTM itself.
+
+\begin{table}[t]
+\centering
+\caption{Step-size controller on conditional EDM (terminal reward, 3 seeds) against the best fixed schedule with
+about the same number of calls. FID-5k against the five target classes.}
+\label{tab:controller}
+\setlength{\tabcolsep}{4pt}
+\small
+\begin{tabular}{lccc}
+\toprule
+Sampler & Calls & Held-out acc. (\%) & FID-5k \\
+\midrule
+Learned, $\eta = 0.1$ & 4.10 & $93.3 \pm 0.6$ & $40.0 \pm 1.6$ \\
+Best fixed, 4 calls & 4 & 92.4 & 42.3 \\
+\midrule
+Learned, $\eta = 0.03$ & 4.99 & $94.4 \pm 0.1$ & $30.3 \pm 0.4$ \\
+Best fixed, 5 calls & 5 & 93.9 & 29.5 \\
+\midrule
+Learned, $\eta = 0.01$ & 6.11 & $95.0 \pm 0.2$ & $26.9 \pm 0.2$ \\
+Best fixed, 6 calls & 6 & 95.4 & 26.5 \\
+\bottomrule
+\end{tabular}
+\end{table}

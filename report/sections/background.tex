@@ -1,0 +1,21 @@
+\section{Background: Consistency Trajectory Models}
+\label{sec:background}
+
+A diffusion model adds Gaussian noise with level $\sigma$ to an image and learns to reverse this process. Like EDM
+\cite{karras2022edm}, CTM uses noise levels from $\sigma_{\max}=80$ down to $\smin=0.002$. A CTM network
+$G_\theta(x_t, t, s)$ takes a noisy image $x_t$ at level $t$ and returns an estimate of the image at any lower level
+$s \le t$ \cite{kim2024ctm}. Two special cases are important for us:
+\begin{itemize}
+  \item the \emph{jump prediction} $\xhat(x_t) = G(x_t, t, \smin)$, which goes directly to the clean image in one call;
+  \item the \emph{denoiser estimate} $g(x_t, t, t)$, which the same network also provides. It is the average of all
+        clean images that fit $x_t$, the same kind of estimate that EDM gives. At high noise it is very blurry.
+\end{itemize}
+
+To sample with $K$ jumps, CTM uses a fixed list of levels $t_0=80 > t_1 > \dots > t_K=\smin$. With
+\emph{$\gamma$-sampling}, each jump first goes a bit below the next level and then adds fresh noise:
+\begin{align}
+  x_{k+1} &= G(x_k, t_k, s_k) + \sqrt{t_{k+1}^2 - s_k^2}\; \epsilon, \label{eq:gamma}\\
+  s_k &= \sqrt{1-\gamma^2}\,(t_{k+1}-\smin) + \smin, \nonumber
+\end{align}
+with $\epsilon \sim \mathcal{N}(0, I)$. For $\gamma = 0$, sampling is deterministic. For $\gamma > 0$, each jump is
+random. This matters for RL, because a random jump is a policy with a log-probability.

@@ -1,0 +1,43 @@
+\documentclass[journal]{IEEEtran}
+% Same template as the proposal. Upload the whole report/ folder to Overleaf, or compile locally with
+%   latexmk -pdf main.tex      (or: tectonic main.tex)
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+% \todo{...} marks text that waits for step 3c or a final check. Make it empty before submitting:
+% \renewcommand{\todo}[1]{}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\xhat}{\hat{x}_0}
+\newcommand{\smin}{\sigma_{\min}}
+
+\markboth{CS585 Deep Generative Networks, Final Project Report}{}
+
+\begin{document}
+
+\title{RL-CTM: Reinforcement Fine-Tuning of Consistency Trajectory Models via Dense Process Rewards}
+\author{Aylin Nekahdari, Mohammad Jalal Nematbakhsh, Maryam Pirzadeh, and Mohammadshayan Shabani}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/background}
+\input{sections/method}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/controller}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

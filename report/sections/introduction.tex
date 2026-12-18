@@ -1,0 +1,65 @@
+\section{Introduction}
+
+\IEEEPARstart{D}{iffusion} models generate high-quality images by removing noise step by step, but they need many
+sequential network calls \cite{song2021sde,karras2022edm}. Consistency models \cite{song2023cm} and consistency
+trajectory models (CTMs) \cite{kim2024ctm} reduce this cost. A CTM learns to jump from any noise level to any lower
+noise level in one call, so it can produce an image with one to four calls. These models are trained to follow a
+pre-trained diffusion teacher. This makes them fast, but it does not directly optimize the properties we care about,
+such as the class of the image or its quality.
+
+Reinforcement learning (RL) can fine-tune a generator for a reward, even when the reward is not differentiable
+\cite{black2024ddpo,fan2023dpok,oertell2024rlcm}. In most methods, the reward is given only for the final image.
+The algorithm then has to find out by itself which sampling step helped and which one hurt. With only a few steps,
+each step changes the image a lot, so this credit assignment matters.
+
+Our idea is to give each step its own reward: how much the step improved the score of the clean image that the model
+predicts from the current state. A CTM is well suited for this. It can jump directly to the clean image from any
+noise level, so its prediction is meaningful early in sampling. A normal diffusion model only gives a blurry average
+image at high noise, which says little about the final image.
+
+The main question of this project is therefore: \emph{when does a dense, step-level reward help RL fine-tuning of a
+few-step generator?} Our answer is: when the intermediate prediction is reliable. Fig.~\ref{fig:overview} shows the
+setup. Our contributions are:
+\begin{itemize}
+  \item A dense reward for CTM fine-tuning, based on CTM's own clean-image prediction. We write it as
+        potential-based reward shaping \cite{ng1999shaping}, so it has the same optimal policy as the final-image
+        reward (Section~\ref{sec:method}).
+  \item A reliability study without training: CTM's prediction has the class of the final image already at pure
+        noise, while the denoiser estimate is at chance level (Section~\ref{sec:res-reliability}).
+  \item Fine-tuning experiments with three seeds and fair cost accounting, where we count every network call,
+        including the calls for the extra predictions. The dense reward learns faster, and the gain disappears when
+        we use the unreliable estimate instead (Section~\ref{sec:res-speed}).
+  \item A comparison with recent methods and with best-of-$N$ sampling. It also shows that a held-out classifier
+        alone does not catch reward hacking (Sections~\ref{sec:res-quality} and~\ref{sec:res-baselines}).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize, >={Stealth[length=1.6mm]},
+  st/.style={draw, rounded corners=1pt, minimum width=7mm, minimum height=5mm, fill=blue!8},
+  est/.style={draw, rounded corners=1pt, minimum width=7mm, minimum height=5mm, fill=orange!15},
+  q/.style={inner sep=1pt}]
+  \node[st] (x0) {$x_0$};
+  \node[st, right=7mm of x0] (x1) {$x_1$};
+  \node[st, right=7mm of x1] (x2) {$x_2$};
+  \node[st, right=7mm of x2] (x3) {$x_3$};
+  \node[st, right=7mm of x3, fill=green!12] (img) {image};
+  \foreach \a/\b/\k in {x0/x1/0, x1/x2/1, x2/x3/2}
+    \draw[->, thick] (\a) -- node[above] {$\pi_\theta$} (\b);
+  \draw[->, thick] (x3) -- node[above] {$G$} (img);
+  \foreach \s/\k in {x0/0, x1/1, x2/2, x3/3} {
+    \node[est, below=4mm of \s] (e\k) {$\xhat$};
+    \draw[->, densely dashed] (\s) -- (e\k);
+    \node[q, below=1mm of e\k] (p\k) {$\Phi_\k$};
+  }
+  \foreach \a/\b/\k in {0/1/0, 1/2/1, 2/3/2}
+    \node[q, red!70!black] at ($(p\a)!0.5!(p\b)$) {$r_\k$};
+  \node[left=1mm of x0, align=right] {$\sigma{=}80$};
+\end{tikzpicture}
+\caption{Overview. Sampling uses four CTM jumps. The first three are random and are trained as a policy $\pi_\theta$;
+the last one goes to the final image. At every state, the original CTM predicts the clean image $\xhat$ in one call,
+and a classifier scores it ($\Phi_k$). The dense reward of a jump is the change in this score, $r_k = \Phi_{k+1} - \Phi_k$. The terminal reward
+gives only the score of the final image.}
+\label{fig:overview}
+\end{figure}

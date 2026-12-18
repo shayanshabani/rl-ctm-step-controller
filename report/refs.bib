@@ -1,0 +1,194 @@
+% References for the final report. Entries marked CHECK need their authors or venue verified before submission.
+
+% ---------- generators ----------
+@inproceedings{song2021sde,
+  author    = {Song, Yang and Sohl-Dickstein, Jascha and Kingma, Diederik P. and Kumar, Abhishek and Ermon, Stefano and Poole, Ben},
+  title     = {Score-Based Generative Modeling through Stochastic Differential Equations},
+  booktitle = {Proc. ICLR},
+  year      = {2021}
+}
+@inproceedings{karras2022edm,
+  author    = {Karras, Tero and Aittala, Miika and Aila, Timo and Laine, Samuli},
+  title     = {Elucidating the Design Space of Diffusion-Based Generative Models},
+  booktitle = {Proc. NeurIPS},
+  volume    = {35},
+  pages     = {26565--26577},
+  year      = {2022}
+}
+@inproceedings{song2023cm,
+  author    = {Song, Yang and Dhariwal, Prafulla and Chen, Mark and Sutskever, Ilya},
+  title     = {Consistency Models},
+  booktitle = {Proc. ICML},
+  pages     = {32211--32252},
+  year      = {2023}
+}
+@inproceedings{kim2024ctm,
+  author    = {Kim, Dongjun and Lai, Chieh-Hsin and Liao, Wei-Hsiang and Murata, Naoki and Takida, Yuhta and Uesaka, Toshimitsu and He, Yutong and Mitsufuji, Yuki and Ermon, Stefano},
+  title     = {Consistency Trajectory Models: Learning Probability Flow {ODE} Trajectory of Diffusion},
+  booktitle = {Proc. ICLR},
+  year      = {2024}
+}
+@inproceedings{hu2026cmt,
+  author    = {Hu, Zheyuan and Lai, Chieh-Hsin and Mitsufuji, Yuki and Ermon, Stefano},
+  title     = {{CMT}: Mid-Training for Efficient Learning of Consistency, Mean Flow, and Flow-Map Models},
+  booktitle = {Proc. ICLR},
+  year      = {2026}
+}
+@inproceedings{wu2025scot,
+  author    = {Wu, Zhangkai and Fan, Xuhui and Wu, Hongyu and Cao, Longbing},
+  title     = {{SCoT}: Unifying Consistency Models and Rectified Flows via Straight-Consistent Trajectories},
+  booktitle = {Proc. NeurIPS},
+  year      = {2025}
+}
+@article{joshi2026geosprint,
+  author  = {Joshi, A.},
+  title   = {{GeoSPRINT}: Geometric Redundancy-Aware Step Pruning for Inference in Diffusion Trajectories},
+  journal = {arXiv preprint arXiv:2609.02160},
+  year    = {2026}
+}
+
+% ---------- RL and reward fine-tuning ----------
+@inproceedings{black2024ddpo,
+  author    = {Black, Kevin and Janner, Michael and Du, Yilun and Kostrikov, Ilya and Levine, Sergey},
+  title     = {Training Diffusion Models with Reinforcement Learning},
+  booktitle = {Proc. ICLR},
+  year      = {2024}
+}
+@inproceedings{fan2023dpok,
+  author    = {Fan, Ying and Watkins, Olivia and Du, Yuqing and Liu, Hao and Ryu, Moonkyung and Boutilier, Craig and Abbeel, Pieter and Ghavamzadeh, Mohammad and Lee, Kangwook and Lee, Kimin},
+  title     = {{DPOK}: Reinforcement Learning for Fine-tuning Text-to-Image Diffusion Models},
+  booktitle = {Proc. NeurIPS},
+  year      = {2023}
+}
+@inproceedings{oertell2024rlcm,
+  author    = {Oertell, Owen and Chang, Jonathan D. and Zhang, Yiyi and Brantley, Kiant{\'e} and Sun, Wen},
+  title     = {{RL} for Consistency Models: Faster Reward Guided Text-to-Image Generation},
+  booktitle = {Proc. ICML},
+  year      = {2024}
+}
+@inproceedings{xu2023imagereward,
+  author    = {Xu, Jiazheng and Liu, Xiao and Wu, Yuchen and Tong, Yuxuan and Li, Qinkai and Ding, Ming and Tang, Jie and Dong, Yuxiao},
+  title     = {{ImageReward}: Learning and Evaluating Human Preferences for Text-to-Image Generation},
+  booktitle = {Proc. NeurIPS},
+  year      = {2023}
+}
+@inproceedings{clark2024draft,
+  author    = {Clark, Kevin and Vicol, Paul and Swersky, Kevin and Fleet, David J.},
+  title     = {Directly Fine-Tuning Diffusion Models on Differentiable Rewards},
+  booktitle = {Proc. ICLR},
+  year      = {2024}
+}
+% CHECK: authors
+@article{fewsteprl2026,
+  author  = {{[Authors to check]}},
+  title   = {{FewStepRL}: Reinforcement Learning for Few-Step Diffusion Models},
+  journal = {arXiv preprint arXiv:2611.08240},
+  year    = {2026}
+}
+
+% ---------- dense / step-level rewards ----------
+@article{liao2025coca,
+  author  = {Liao, Xinyao and Wei, Wei and Qu, Xiaoye and Cheng, Yu},
+  title   = {{CoCA}: Step-Level Reward for Free in {RL}-Finetuned {T2I} Diffusion Models},
+  journal = {arXiv preprint arXiv:2505.19196},
+  year    = {2025}
+}
+@article{dai2025vard,
+  author  = {Dai, Fengyuan and Zhuang, Zifeng and Huang, Yufei and Huang, Shiyu and Liao, Bin and Wang, Donglin and Yuan, Fajie},
+  title   = {{VARD}: Efficient and Dense Fine-Tuning for Diffusion Models with Value-Based {RL}},
+  journal = {arXiv preprint arXiv:2505.15791},
+  year    = {2025}
+}
+@inproceedings{deng2026densegrpo,
+  author    = {Deng, Haoyou and Yan, Keyu and Mao, Chaojie and Wang, Xiang and Liu, Yu and Gao, Changxin and Sang, Nong},
+  title     = {{DenseGRPO}: From Sparse to Dense Reward for Flow Matching Model Alignment},
+  booktitle = {Proc. ICLR},
+  year      = {2026}
+}
+% CHECK: authors (first author believed to be Ziyi Zhang)
+@article{zhang2024sdpo,
+  author  = {Zhang, Ziyi and others},
+  title   = {Aligning Few-Step Diffusion Models with Dense Reward Difference Learning},
+  journal = {arXiv preprint arXiv:2411.11727},
+  year    = {2024}
+}
+% CHECK: authors
+@inproceedings{he2026tempflow,
+  author    = {He, Xiaoxuan and others},
+  title     = {{TempFlow-GRPO}: When Timing Matters for {GRPO} in Flow Models},
+  booktitle = {Proc. ICLR},
+  year      = {2026}
+}
+
+% ---------- RL tools ----------
+@article{schulman2017ppo,
+  author  = {Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  title   = {Proximal Policy Optimization Algorithms},
+  journal = {arXiv preprint arXiv:1707.06347},
+  year    = {2017}
+}
+@inproceedings{schulman2016gae,
+  author    = {Schulman, John and Moritz, Philipp and Levine, Sergey and Jordan, Michael and Abbeel, Pieter},
+  title     = {High-Dimensional Continuous Control Using Generalized Advantage Estimation},
+  booktitle = {Proc. ICLR},
+  year      = {2016}
+}
+@inproceedings{ng1999shaping,
+  author    = {Ng, Andrew Y. and Harada, Daishi and Russell, Stuart},
+  title     = {Policy Invariance under Reward Transformations: Theory and Application to Reward Shaping},
+  booktitle = {Proc. ICML},
+  pages     = {278--287},
+  year      = {1999}
+}
+@inproceedings{hu2022lora,
+  author    = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and Wang, Lu and Chen, Weizhu},
+  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
+  booktitle = {Proc. ICLR},
+  year      = {2022}
+}
+
+% ---------- data, classifiers, metrics ----------
+@techreport{krizhevsky2009cifar,
+  author      = {Krizhevsky, Alex and Hinton, Geoffrey},
+  title       = {Learning Multiple Layers of Features from Tiny Images},
+  institution = {Univ. of Toronto},
+  year        = {2009},
+  note        = {[Online]. Available: \url{https://www.cs.toronto.edu/~kriz/cifar.html}}
+}
+@inproceedings{he2016resnet,
+  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  title     = {Deep Residual Learning for Image Recognition},
+  booktitle = {Proc. CVPR},
+  pages     = {770--778},
+  year      = {2016}
+}
+@inproceedings{dosovitskiy2021vit,
+  author    = {Dosovitskiy, Alexey and Beyer, Lucas and Kolesnikov, Alexander and Weissenborn, Dirk and Zhai, Xiaohua and Unterthiner, Thomas and Dehghani, Mostafa and Minderer, Matthias and Heigold, Georg and Gelly, Sylvain and Uszkoreit, Jakob and Houlsby, Neil},
+  title     = {An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale},
+  booktitle = {Proc. ICLR},
+  year      = {2021}
+}
+@inproceedings{heusel2017fid,
+  author    = {Heusel, Martin and Ramsauer, Hubert and Unterthiner, Thomas and Nessler, Bernhard and Hochreiter, Sepp},
+  title     = {{GANs} Trained by a Two Time-Scale Update Rule Converge to a Local {N}ash Equilibrium},
+  booktitle = {Proc. NeurIPS},
+  year      = {2017}
+}
+@inproceedings{kynkaanniemi2019prc,
+  author    = {Kynk{\"a}{\"a}nniemi, Tuomas and Karras, Tero and Laine, Samuli and Lehtinen, Jaakko and Aila, Timo},
+  title     = {Improved Precision and Recall Metric for Assessing Generative Models},
+  booktitle = {Proc. NeurIPS},
+  year      = {2019}
+}
+@misc{resnet18hf,
+  author       = {FredMell},
+  title        = {{ResNet-18} fine-tuned on {CIFAR-10}},
+  howpublished = {\url{https://huggingface.co/FredMell/resnet18-cifar10}},
+  note         = {Accessed Dec. 2026}
+}
+@misc{vithf,
+  author       = {edadaltocg},
+  title        = {{ViT-B/16} fine-tuned on {CIFAR-10}},
+  howpublished = {\url{https://huggingface.co/edadaltocg/vit_base_patch16_224_in21k_ft_cifar10}},
+  note         = {Accessed Dec. 2026}
+}

@@ -1,0 +1,45 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\textbf{Models and data.} We use the authors' released CTM checkpoints for CIFAR-10 \cite{krizhevsky2009cifar}
+\cite{kim2024ctm}: the unconditional model for fine-tuning, and the class-conditional model as a reference. Our
+PyTorch wrapper reproduces the authors' FID-50k values within 0.03 (Section~\ref{sec:res-repro}).
+
+\textbf{Task.} As in our midterm, the target is five CIFAR-10 classes: airplane, automobile, bird, cat and frog. The
+unconditional model should learn to draw only these classes. We do not fine-tune the conditional model. When it is
+asked for a target class, its reward is already 0.87, which is higher than the reward of real CIFAR-10 images of
+these classes (0.85), so there is nothing left to learn.
+
+\textbf{Reward model and held-out judge.} The reward $Q$ is the probability that a ResNet-18 \cite{he2016resnet}
+fine-tuned on CIFAR-10 \cite{resnet18hf} gives to any of the five target classes. Training only sees this model. For
+evaluation, we also use a held-out ViT-B/16 \cite{dosovitskiy2021vit} fine-tuned on CIFAR-10 \cite{vithf}, from a
+different model family. Its \emph{accuracy} is the share of images whose top class is one of the five targets.
+
+\textbf{Metrics.} Every model is evaluated on 5{,}000 images from fixed noise that training never uses. We report the
+reward, the held-out accuracy, FID \cite{heusel2017fid}, and precision and recall \cite{kynkaanniemi2019prc}, all
+against the 25{,}000 CIFAR-10 training images of the five target classes. Because of the smaller sample size and the
+five-class reference set, these FID values (FID-5k) are not comparable to the usual FID-50k values in the literature.
+We also report the \emph{class balance}, the normalized entropy of the judge's class shares among the five targets
+(1 means that all five classes appear equally often), and the \emph{drift}, the KL divergence of the tuned jumps to
+the original CTM (Section~\ref{sec:method}).
+
+\textbf{Training settings.} All runs use 150 epochs of 500 paths, learning rate $3 \times 10^{-4}$ (AdamW), and
+three seeds. We chose the learning rate and the number of epochs in a 40-epoch pilot with $10^{-4}$ and
+$3 \times 10^{-4}$. The main runs used two NVIDIA RTX 2080 Ti GPUs, and the baselines one NVIDIA L40S.
+During training, we also measure the reward on 500 fixed images every 10 epochs to draw the training curves.
+
+\textbf{Methods.} We compare the following:
+\begin{itemize}
+  \item \emph{terminal}: PPO with the terminal reward, similar to DDPO and RLCM \cite{black2024ddpo,oertell2024rlcm};
+  \item \emph{terminal + prox}: the same with the proximity term, similar to DPOK \cite{fan2023dpok};
+  \item \emph{dense} and \emph{dense + prox}: our dense reward, without and with the proximity term;
+  \item \emph{dense\_blurry}: the dense reward with the denoiser estimate (control);
+  \item \emph{CoCA} \cite{liao2025coca}: our PPO setup with CoCA's step-level advantages, ported from the authors'
+        code. Its clean-image prediction is CTM's jump prediction, the same as for dense;
+  \item \emph{ReFL/DRaFT} \cite{xu2023imagereward,clark2024draft}: instead of RL, we backpropagate the gradient of
+        the reward through all four jumps, with two learning rates ($10^{-4}$ and $3\times10^{-5}$);
+  \item \emph{best-of-$N$}: no training. The original model draws $N$ images, and the reward model keeps the best
+        one, for $N = 1, \dots, 16$;
+  \item \emph{ceiling}: the conditional CTM, asked for each target class equally often. It shows what a model
+        that draws only the target classes can reach.
+\end{itemize}
