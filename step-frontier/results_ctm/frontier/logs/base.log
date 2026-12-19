@@ -1,0 +1,2 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+base {"p_reward": 0.4728, "acc_eval": 0.4816, "share_airplane": 0.0982, "share_automobile": 0.1026, "share_bird": 0.09, "share_cat": 0.1046, "share_frog": 0.0862, "n": 5000, "fid": 23.1025, "precision": 0.546, "recall": 0.644}

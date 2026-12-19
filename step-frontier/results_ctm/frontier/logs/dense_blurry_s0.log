@@ -1,0 +1,19 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dense_blurry_s0: 2.09 M trainable parameters
+dense_blurry_s0 epoch 0: reward 0.452, held-out 0.454
+dense_blurry_s0 epoch 10: reward 0.453, held-out 0.456
+dense_blurry_s0 epoch 20: reward 0.458, held-out 0.466
+dense_blurry_s0 epoch 30: reward 0.463, held-out 0.472
+dense_blurry_s0 epoch 40: reward 0.475, held-out 0.484
+dense_blurry_s0 epoch 50: reward 0.496, held-out 0.504
+dense_blurry_s0 epoch 60: reward 0.499, held-out 0.506
+dense_blurry_s0 epoch 70: reward 0.527, held-out 0.528
+dense_blurry_s0 epoch 80: reward 0.546, held-out 0.562
+dense_blurry_s0 epoch 90: reward 0.584, held-out 0.592
+dense_blurry_s0 epoch 100: reward 0.611, held-out 0.628
+dense_blurry_s0 epoch 110: reward 0.631, held-out 0.640
+dense_blurry_s0 epoch 120: reward 0.661, held-out 0.666
+dense_blurry_s0 epoch 130: reward 0.693, held-out 0.698
+dense_blurry_s0 epoch 140: reward 0.717, held-out 0.720
+dense_blurry_s0 epoch 150: reward 0.768, held-out 0.786
+dense_blurry_s0 FINAL {"p_reward": 0.7687, "acc_eval": 0.7788, "share_airplane": 0.2382, "share_automobile": 0.1112, "share_bird": 0.1516, "share_cat": 0.0898, "share_frog": 0.188, "n": 5000, "fid": 19.0276, "precision": 0.6408, "recall": 0.6472, "train_calls": 881625, "train_secs": 4157.8121}

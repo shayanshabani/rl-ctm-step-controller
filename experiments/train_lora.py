@@ -18,6 +18,10 @@ Rewards, with Φ_k = Q(x̂₀(x_k)) and Q from the ResNet-18:
     dense_blurry   the same, but Φ_k for k < K - 1 scores the blurry denoiser output g_0(x_k, t_k, t_k) instead of x̂₀.
                Step 2 showed that it says nothing about the final image early on, so this tests whether a dense reward
                needs a reliable estimate. Φ_{K-1} is still Q(final image).
+    dense_fit  r_k = b_{k+1} Φ_{k+1} - b_k Φ_k, with b_{K-1} = 1 and the other b_k fitted on every batch: the
+               least-squares slope of Q(final) on Φ_k (fit_slopes). It trusts each estimate as much as it predicts the
+               final reward. b_k = 0 for k < K - 1 gives exactly the terminal advantages, b_k = 1 exactly the dense ones.
+    blurry_fit the same with the blurry estimates of dense_blurry: they predict little, so b_k should be near 0.
     coca       baseline: CoCA (arXiv 2505.19196), following its code (github.com/Lil-Shake/CoCA, scripts/train_coca.py
                and pipeline_with_logprob_coca.py, commit cf2ce87). See coca_advantages. The reward model scores only
                the final image; the estimates cost the same network calls as dense.
@@ -152,9 +156,27 @@ def coca_advantages(b, lab, cond, clip=5.0):
     return ((adv - adv.mean()) / (adv.std(unbiased=False) + 1e-6)).clamp(-clip, clip)
 
 
-def step_rewards(b, reward, n_act):
-    """Reward of each random jump, (n_act, n)."""
+def fit_slopes(phi, lab, cond):
+    """b_k for the states of the random jumps, (n_act,): least-squares slope of Q(final) on Φ_k over the batch (around
+    the class means if cond). Among all b it gives Q(final) - b Φ_k the smallest variance, so without λ no jump's
+    advantage is noisier than with the terminal (b = 0) or the dense reward (b = 1)."""
+    phi = phi.double()
+    mean = torch.zeros_like(phi)
+    for c in (lab.unique() if cond else [None]):
+        m = lab == c if cond else torch.ones_like(lab, dtype=torch.bool)
+        mean[:, m] = phi[:, m].mean(1, keepdim=True)
+    d = phi - mean
+    var = (d[:-1] ** 2).mean(1)
+    slope = (d[:-1] * d[-1]).mean(1) / var.clamp(min=1e-12)
+    return torch.where(var > 1e-8, slope, torch.zeros_like(slope)).float()  # a constant estimate predicts nothing
+
+
+def step_rewards(b, reward, n_act, slopes=None):
+    """Reward of each random jump, (n_act, n). slopes: b_k of fit_slopes, for the fitted rewards."""
     phi = b["phi"]
+    if reward in ("dense_fit", "blurry_fit"):
+        phi = torch.cat([slopes[:, None] * phi[:-1], phi[-1:]])
+        return phi[1:] - phi[:-1]
     if reward in ("dense", "dense_blurry"):
         return phi[1:] - phi[:-1]
     r = torch.zeros(n_act, phi.shape[1], device=phi.device)
@@ -309,7 +331,8 @@ def train(a):
         print(f"{out.name} epoch {epoch}: reward {d['p_reward']:.3f}, held-out {d['acc_eval']:.3f}", flush=True)
         return {f"eval_{k}": v for k, v in d.items()}
 
-    estimate = {"terminal": None, "dense": env.clean, "dense_blurry": env.blurry, "coca": env.clean}[a.reward]
+    estimate = {"terminal": None, "dense": env.clean, "dense_blurry": env.blurry, "coca": env.clean,
+                "dense_fit": env.clean, "blurry_fit": env.blurry}[a.reward]
     if start == 0 and a.epochs > 0:
         log.append({"epoch": 0, "calls": 0, "secs": 0.0, **monitor(0)})
     for ep in range(start + 1, a.epochs + 1):
@@ -317,10 +340,11 @@ def train(a):
         parts = [rollout(env, Q, min(a.roll_batch, a.traj - s), estimate, score_states=a.reward != "coca")
                  for s in range(0, a.traj, a.roll_batch)]
         b = {key: torch.cat([p[key] for p in parts], 0 if key in ("lab", "final") else 1) for key in parts[0]}
+        slopes = fit_slopes(b["phi"], b["lab"], env.cond) if a.reward.endswith("_fit") else None
         if a.reward == "coca":
             adv = coca_advantages(b, b["lab"], env.cond)
         else:
-            adv = advantages(step_rewards(b, a.reward, env.n_act), b["lab"], env.cond, a.lam)
+            adv = advantages(step_rewards(b, a.reward, env.n_act, slopes), b["lab"], env.cond, a.lam)
         stats = update(env, opt, scaler, params, b, adv, a)
         if not all(bool(torch.isfinite(p).all()) for p in params):
             raise SystemExit(f"{out.name}: weights are not finite after epoch {ep}; try a smaller --lr")
@@ -330,6 +354,8 @@ def train(a):
         secs += time.time() - t0
         row = {"epoch": ep, "calls": env.calls, "secs": secs, "train_reward": float(b["phi"][-1].mean()),
                "adv_std_raw": float(adv.std()), **{f"adv_std_{k}": float(adv[k].std()) for k in range(env.n_act)}, **stats}
+        if slopes is not None:
+            row.update({f"fit_{k}": float(v) for k, v in enumerate(slopes)})
         if ep % a.eval_every == 0 or ep == a.epochs:
             row.update(monitor(ep))
         log.append(row)
@@ -410,7 +436,7 @@ def parser():
     ap.add_argument("--out", default=str(ROOT / "results_ctm" / "lora"))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--kind", choices=["cond", "uncond"], default="uncond")
-    ap.add_argument("--reward", choices=["dense", "dense_blurry", "terminal", "coca"], default="dense")
+    ap.add_argument("--reward", choices=["dense", "dense_blurry", "dense_fit", "blurry_fit", "terminal", "coca"], default="dense")
     ap.add_argument("--prox", type=float, default=0.0, help="weight of the KL to the original CTM")
     ap.add_argument("--jumps", type=int, default=4)
     ap.add_argument("--gamma", type=float, default=0.5)

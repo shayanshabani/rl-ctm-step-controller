@@ -1,0 +1,16 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+refl_lr1e-5_s0 e010: reward 0.476, FID 22.9, recall 0.643
+refl_lr1e-5_s0 e020: reward 0.479, FID 22.7, recall 0.641
+refl_lr1e-5_s0 e030: reward 0.483, FID 22.3, recall 0.643
+refl_lr1e-5_s0 e040: reward 0.489, FID 22.0, recall 0.645
+refl_lr1e-5_s0 e050: reward 0.497, FID 21.5, recall 0.646
+refl_lr1e-5_s0 e060: reward 0.505, FID 21.0, recall 0.646
+refl_lr1e-5_s0 e070: reward 0.514, FID 20.4, recall 0.645
+refl_lr1e-5_s0 e080: reward 0.525, FID 19.7, recall 0.643
+refl_lr1e-5_s0 e090: reward 0.538, FID 19.0, recall 0.640
+refl_lr1e-5_s0 e100: reward 0.553, FID 18.3, recall 0.640
+refl_lr1e-5_s0 e110: reward 0.569, FID 17.5, recall 0.641
+refl_lr1e-5_s0 e120: reward 0.587, FID 16.9, recall 0.642
+refl_lr1e-5_s0 e130: reward 0.606, FID 16.2, recall 0.637
+refl_lr1e-5_s0 e140: reward 0.627, FID 15.6, recall 0.636
+refl_lr1e-5_s0 e150: reward 0.646, FID 15.2, recall 0.632

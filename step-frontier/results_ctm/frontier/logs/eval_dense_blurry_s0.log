@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dense_blurry_s0 e015: reward 0.481, FID 22.5, recall 0.642
+dense_blurry_s0 e030: reward 0.492, FID 21.6, recall 0.637
+dense_blurry_s0 e045: reward 0.507, FID 20.5, recall 0.632
+dense_blurry_s0 e060: reward 0.523, FID 19.5, recall 0.635
+dense_blurry_s0 e075: reward 0.551, FID 17.7, recall 0.634
+dense_blurry_s0 e090: reward 0.586, FID 16.1, recall 0.637
+dense_blurry_s0 e105: reward 0.619, FID 15.4, recall 0.637
+dense_blurry_s0 e120: reward 0.664, FID 14.8, recall 0.641
+dense_blurry_s0 e135: reward 0.709, FID 15.6, recall 0.645
+dense_blurry_s0 e150: reward 0.769, FID 19.0, recall 0.647

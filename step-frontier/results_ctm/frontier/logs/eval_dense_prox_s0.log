@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+dense_prox_s0 e015: reward 0.492, FID 21.6, recall 0.638
+dense_prox_s0 e030: reward 0.513, FID 20.2, recall 0.633
+dense_prox_s0 e045: reward 0.560, FID 17.1, recall 0.631
+dense_prox_s0 e060: reward 0.614, FID 15.5, recall 0.642
+dense_prox_s0 e075: reward 0.674, FID 15.0, recall 0.643
+dense_prox_s0 e090: reward 0.723, FID 16.0, recall 0.641
+dense_prox_s0 e105: reward 0.779, FID 18.0, recall 0.639
+dense_prox_s0 e120: reward 0.809, FID 23.0, recall 0.629
+dense_prox_s0 e135: reward 0.831, FID 27.4, recall 0.641
+dense_prox_s0 e150: reward 0.851, FID 33.1, recall 0.613

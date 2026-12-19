@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+coca_s0 e015: reward 0.501, FID 21.0, recall 0.636
+coca_s0 e030: reward 0.563, FID 17.1, recall 0.639
+coca_s0 e045: reward 0.672, FID 15.1, recall 0.633
+coca_s0 e060: reward 0.773, FID 19.6, recall 0.625
+coca_s0 e075: reward 0.852, FID 28.8, recall 0.620
+coca_s0 e090: reward 0.902, FID 39.3, recall 0.614
+coca_s0 e105: reward 0.935, FID 52.0, recall 0.563
+coca_s0 e120: reward 0.959, FID 63.8, recall 0.593
+coca_s0 e135: reward 0.965, FID 68.7, recall 0.584
+coca_s0 e150: reward 0.971, FID 77.0, recall 0.552

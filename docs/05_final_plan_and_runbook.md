@@ -4,8 +4,8 @@
 
 This file says what each of us runs, in order. Update the status table when something finishes.
 
-**Running the GPU experiments? Steps 1, 2, 3 and 3b are done. The last run is step 3c on the L40S: follow
-`RUN_FRONTIER.md` in the root folder, and stop after it.**
+**Running the GPU experiments? Steps 1 to 3c are done. The last run is step 3d on the L40S: follow
+`RUN_FINAL.md` in the root folder, and stop after it.**
 
 | # | Step | GPU time (2 × 2080 Ti, estimate) | Target date | Status |
 |---|---|---|---|---|
@@ -13,7 +13,8 @@ This file says what each of us runs, in order. Update the status table when some
 | 2 | RQ1 on CTM: is its x̂₀ informative early? | 9 min (measured, one GPU) | 18 Dec | **done 17 Dec** |
 | 3 | LoRA fine-tuning of the CTM: dense vs terminal reward, with and without a proximity term, 3 seeds | pilots 35 min each + 6.6 h main (measured) | 18–21 Dec | **done 18 Dec** |
 | 3b | Extra baselines: best-of-N, ceiling, CoCA, ReFL (one L40S) | ~4 h | 18–19 Dec | **done 18 Dec** |
-| 3c | Reward against FID along training, all methods, 1 seed (one L40S) | ~4 h (estimate) | 19–20 Dec | **code ready** |
+| 3c | Reward against FID along training, all methods, 1 seed (one L40S) | 4 h (measured) | 19 Dec | **done 19 Dec** |
+| 3d | Final run: fitted dense reward, 3 seeds for the equal-reward comparison, timing (one L40S) | ~5.5 h (estimate) | 20 Dec | **code ready** |
 | 4 | Small step-size controller check on CTM | ~1–3 h | – | **dropped** (no room, see "What changed") |
 | 5 | Final evaluation of every model we report | – | – | **covered by 3, 3b and 3c** (FID-5k, precision, recall, held-out ViT for every model) |
 | 6 | Fix the 8-call baseline on the 37-level EDM grid | ~0.5 h | any free GPU | code not written yet |
@@ -279,7 +280,7 @@ tuned jumps to the original CTM.
 * CoCA and ReFL ran on another GPU, where the fixed evaluation noise gave 0.45 at epoch 0 instead of 0.49 (the final
   5000-image numbers agree: 0.473 against 0.467). Compare training curves across the two machines only well above 0.5.
 
-## Step 3c — Reward against quality along training (L40S; code ready)
+## Step 3c — Reward against quality along training (L40S; done)
 
 Run by the same friend with `RUN_FRONTIER.md`: `bash experiments/run_frontier.sh all`, ~4 h. All 8 methods train again
 (seed 0, same settings) and keep their adapter every 15 epochs (ReFL: every 10, at lr 3e-5 and 1e-5).
@@ -290,6 +291,43 @@ and the ceiling. All methods then run on one machine. `SEEDS=1` adds a second se
 
 The report's main figure: **FID against reward**. Dense wins if its curve lies at or below terminal's while it gets
 there with fewer calls; it loses if it is only faster along a worse curve.
+
+### Results of step 3c (19 December, `step-frontier/`, 1 seed)
+
+| Method | Calls to reward 0.7 (k) | FID at 0.7 | FID at 0.8 | FID at 0.85 |
+|---|---|---|---|---|
+| terminal | 600 | 15.4 | – | – |
+| dense | 447 | 17.1 | 25.7 | 35.2 |
+| dense_prox | 600 | 15.5 | 21.6 | 32.8 |
+| dense_blurry | 776 | 15.4 | – | – |
+| CoCA | **289** | 16.4 | 22.8 | 28.6 |
+| ReFL, lr 3e-5 (forward calls only) | 108 | 15.8 | 23.5 | 32.6 |
+
+* Dense is again faster than terminal (25 % fewer calls to 0.7), but **not better at equal reward**.
+* **CoCA is faster than dense**, here and over 3 seeds in step 3b, without a clearly worse FID. Its bad end point only means
+  that it trained too long.
+* Above reward 0.8 the FID of one seed says little: the three dense runs of step 3 had FID 31–37 at reward 0.88–0.90,
+  this one has 44–49.
+
+## Step 3d — The final run (L40S; code ready)
+
+`RUN_FINAL.md`: `bash experiments/run_final.sh all`, about 5.5 h. Same settings and folder as step 3c.
+
+**The fitted dense reward (`dense_fit`).** In step 3 the advantages of dense were less noisy than those of terminal at jumps 2
+and 3 (standard deviation 0.37 and 0.11 against 0.43 and 0.45), but noisier at jump 1 (0.53 against 0.41). Dense subtracts
+the whole early score Φ_0, which says little about the final one yet. `dense_fit` subtracts b_k·Φ_k, with b_k the least-squares
+slope of Q(final) on Φ_k, fitted on every batch. b_k = 0 gives terminal, b_k = 1 gives dense. It needs no extra network
+calls. The score of a state is a baseline that no action of that state changes, so the goal of the training stays the same.
+
+| Part | Runs | Question |
+|---|---|---|
+| timing | – | What does the reward model cost in seconds? (promised in the proposal) |
+| 1 | `dense_fit`, 3 seeds | Is it faster than dense? |
+| 2 | `terminal`, `dense`, `coca`, seeds 1 and 2 | The equal-reward comparison with 3 seeds |
+| 3 | `blurry_fit`, 3 seeds | Does the fit turn an unreliable estimate off (b_k near 0)? The log has b_k as `fit_0` … `fit_2` |
+
+**Decided before the run:** the main numbers are the calls to reward 0.7 and the FID at 0.7, mean over 3 seeds. If
+`dense_fit` is faster than dense, it becomes our main method; if not, it is an ablation. No new methods after this run.
 
 ## Step 4 — Small controller check on CTM
 
@@ -346,6 +384,9 @@ Always show recall next to precision; the midterm deck left it out.
 11. **Step 4 (controller on CTM) is dropped.** Step 1 showed that more calls barely change CTM's FID, and the GPU time
    goes to step 3c.
 
+12. **After step 3c (19 December): one more method, the fitted dense reward (step 3d).** It uses the reliability of the
+    estimate inside the reward, instead of only measuring it. Experiments freeze after this run.
+
 ## Files added so far
 
 | File | Purpose |
@@ -364,5 +405,7 @@ Always show recall next to precision; the midterm deck left it out.
 | `experiments/run_baselines_extra.sh` | Step 3b: runs all extra baselines |
 | `experiments/eval_frontier.py` | Step 3c: evaluates adapter snapshots; table and figure of FID against reward |
 | `experiments/run_frontier.sh` | Step 3c: trains all methods with snapshots and evaluates them |
+| `experiments/run_final.sh` | Step 3d: the final run |
+| `experiments/time_costs.py` | Step 3d: seconds per CTM call and reward call |
 | `experiments/report_tables.py` | Report: one table and figures from the step 3 and 3b folders (CPU) |
 | `third_party/ctm/` | The authors' network code and licence |

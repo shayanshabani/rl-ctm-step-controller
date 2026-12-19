@@ -1,0 +1,11 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+terminal_s0 e015: reward 0.477, FID 22.8, recall 0.646
+terminal_s0 e030: reward 0.490, FID 21.9, recall 0.642
+terminal_s0 e045: reward 0.502, FID 20.9, recall 0.638
+terminal_s0 e060: reward 0.518, FID 19.8, recall 0.629
+terminal_s0 e075: reward 0.550, FID 17.9, recall 0.633
+terminal_s0 e090: reward 0.582, FID 16.6, recall 0.640
+terminal_s0 e105: reward 0.612, FID 15.4, recall 0.634
+terminal_s0 e120: reward 0.660, FID 14.8, recall 0.633
+terminal_s0 e135: reward 0.698, FID 15.3, recall 0.631
+terminal_s0 e150: reward 0.737, FID 17.1, recall 0.628
